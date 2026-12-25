@@ -5,7 +5,7 @@ export const SITE_META = {
   title: '林俊杰音乐文字档案',
   subtitle: '非官方独立纯文字资料整理站',
   coverageSpan: '2003 — 2026',
-  lastUpdated: '2026-12-25',
+  lastUpdated: '2026-12-26',
   githubRepoUrl: 'https://github.com/chinadongnet/www.linjunjie.net',
   githubIssuesUrl: 'https://github.com/chinadongnet/www.linjunjie.net/issues/new/choose',
   githubTakedownUrl:

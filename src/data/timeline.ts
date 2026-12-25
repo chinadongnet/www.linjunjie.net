@@ -262,10 +262,10 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
   {
     id: 'tl-2026',
     year: 2026,
-    dateLabel: '2026年2月—10月',
+    dateLabel: '2026年2月—12月',
     era: 'independent',
     category: 'music',
-    title: '推出影视主题曲《我对缘分小心翼翼》，新加坡 F1 大奖赛首唱全新英文单曲《Rise Without A Sound》',
-    summary: '2 月携手方文山推出剧集《逐玉》主题曲；10 月 9 日担任 2026 新加坡 F1 大奖赛 Padang Stage 压轴嘉宾打造 90 分钟专场，次日正式上线全英文单曲《Rise Without A Sound》。'
+    title: '推出《我对缘分小心翼翼》、新加坡 F1 首唱《Rise Without A Sound》及特别版《江南》',
+    summary: '2 月携手方文山推出剧集《逐玉》主题曲；10 月 9 日担任 2026 新加坡 F1 大奖赛 Padang Stage 压轴嘉宾打造 90 分钟专场，次日正式上线全英文单曲《Rise Without A Sound》；12 月 25 日应《王者荣耀》邀请推出全新编曲《江南（王者荣耀特别版）》并上线官方 MV。'
   }
 ];
