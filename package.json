@@ -1,0 +1,26 @@
+{
+  "name": "www-linjunjie-net",
+  "version": "1.0.0",
+  "private": true,
+  "description": "林俊杰音乐文字档案 — 非官方独立纯文字资料整理站 (www.linjunjie.net)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run audit:compliance && tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "audit:compliance": "node scripts/compliance-audit.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.5.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
