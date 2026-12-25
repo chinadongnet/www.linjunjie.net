@@ -141,7 +141,7 @@ export function DiscographySection({
           <h1 className="section-title font-serif">{t('专辑与作品全集')}</h1>
           <p className="section-desc">
             {t(
-              '全量收录 2003—2026 年 15 张正规录音室专辑、97 首官方单曲与合作、37 首《梦想的声音》三季改编舞台、19 张现场/精选/EP/影音/套装专辑，以及 10 条完整 ISBN 出版书目与 36 条影视综艺配乐档案。'
+              `全量收录 2003—2026 年 ${STUDIO_ALBUMS.length} 张正规录音室专辑、${STANDALONE_SINGLES.length} 首官方单曲与合作、${DREAM_VOICE_SONGS.length} 首《梦想的声音》三季改编舞台、${OTHER_RELEASES.length} 张现场/精选/EP/影音/套装专辑，以及 ${PUBLISHED_BOOKS.length} 条完整 ISBN 出版书目与 ${SCREEN_WORKS.length} 条影视综艺配乐档案。`
             )}
           </p>
         </div>

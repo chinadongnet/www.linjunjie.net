@@ -8,6 +8,15 @@ import type {
 
 export const STANDALONE_SINGLES: StandaloneSingle[] = [
   {
+    "id": "sg-98",
+    "title": "江南（王者荣耀特别版）",
+    "releaseDate": "2026-12-25",
+    "year": 2026,
+    "era": "independent",
+    "kind": "lead",
+    "albumNote": "非专辑特别版单曲（王者荣耀王昭君「梦江南」主题合作）"
+  },
+  {
     "id": "sg-60",
     "title": "Rise Without A Sound",
     "releaseDate": "2026-10-10",

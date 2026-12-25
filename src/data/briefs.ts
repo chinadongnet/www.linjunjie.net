@@ -7,6 +7,16 @@ import type { NewsBrief } from '../types/archive';
  */
 export const NEWS_BRIEFS: NewsBrief[] = [
   {
+    id: 'brief-2026-12',
+    date: '2026-12-25',
+    year: 2026,
+    tag: '音乐发行',
+    headline: '推出全新编曲《江南（王者荣耀特别版）》及官方 MV',
+    summary: '2026年12月25日林俊杰应《王者荣耀》邀请，为王昭君无双皮肤「梦江南」重新编曲并演绎特别版《江南》，同日上线官方 MV（由林俊杰制作、赖暐哲编排弦乐与民乐）。',
+    sourceName: 'YouTube 官方频道 (@jjlin)',
+    sourceUrl: 'https://www.youtube.com/watch?v=Ho1BoeodqL0'
+  },
+  {
     id: 'brief-2026-10',
     date: '2026-10-10',
     year: 2026,
