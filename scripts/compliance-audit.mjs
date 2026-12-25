@@ -8,6 +8,7 @@ const checks = [];
 const WHITELISTED_HOSTS = new Set([
   'www.w3.org',
   'www.linjunjie.net',
+  'github.com',
   'schema.org',
   'music.apple.com',
   'open.spotify.com',
@@ -120,15 +121,25 @@ for (const m of summaryMatches) {
 }
 checks.push(`校验 ${summaryMatches.length} 条客观简讯摘要长度（均 <= 125 字）`);
 
-// 3. 校验必备非官方免责声明与侵权联系邮箱
+// 3. 校验必备非官方免责声明与 GitHub 公开联系/下架通道（禁用 mailto 邮箱）
 const profileContent = fs.readFileSync(path.join(ROOT, 'src/data/profile.ts'), 'utf8');
 if (!profileContent.includes('非官方个人资料整理站，与林俊杰本人及 JFJ Productions 无关')) {
   errors.push('[免责声明] src/data/profile.ts 缺少必备免责声明原文');
 }
-if (!/takedownEmail:\s*'[^'@]+@[^']+\.[^']+'/.test(profileContent)) {
-  errors.push('[下架通道] src/data/profile.ts 缺少有效的侵权下架联系邮箱');
+if (!/githubRepoUrl:\s*'https:\/\/github\.com\/[^']+'/.test(profileContent)) {
+  errors.push('[开源贡献] src/data/profile.ts 缺少有效的 GitHub 仓库地址');
 }
-checks.push('校验非官方免责声明与侵权下架联系邮箱配置');
+if (!/githubTakedownUrl:\s*'https:\/\/github\.com\/[^']+\/issues\/new/.test(profileContent)) {
+  errors.push('[下架通道] src/data/profile.ts 缺少有效的 GitHub Issue 侵权下架与联系入口');
+}
+for (const filePath of sourceFiles) {
+  const rel = path.relative(ROOT, filePath);
+  const content = fs.readFileSync(filePath, 'utf8');
+  if (/mailto:/i.test(content)) {
+    errors.push(`[联系方式] ${rel} 仍包含 mailto 邮件链接，请统一使用 GitHub Issue 联系通道`);
+  }
+}
+checks.push('校验非官方免责声明、GitHub 公开贡献与 Issue 下架通道（零 mailto 链接）');
 
 // 4. 校验海外托管安全响应头（CSP 锁死零媒体/零表单/零外嵌）
 const headersContent = fs.readFileSync(path.join(ROOT, 'public/_headers'), 'utf8');

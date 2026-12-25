@@ -1,0 +1,41 @@
+name: 客观资料补充 / 事实勘误 / 功能建议
+description: 补充最新发行的公开单曲、巡演场次、奖项记录、修正客观日期或提出交互改进建议
+title: "[资料/建议] "
+labels: ["data-update"]
+body:
+  - type: dropdown
+    id: module
+    attributes:
+      label: 所属档案模块
+      options:
+        - 专辑与单曲 (discography / singles)
+        - 为他人创作 (songwriting)
+        - 巡演与公开舞台 (tours)
+        - 奖项与荣誉 (awards)
+        - 演艺大事记 / 客观简讯 (timeline / briefs)
+        - 影视与出版书目 (screen / books)
+        - 前端交互或界面改进
+    validations:
+      required: true
+  - type: textarea
+    id: content
+    attributes:
+      label: 补充或勘误内容
+      description: 请提供准确的客观事实（发行日期、曲名、场馆、奖项名称等）；请勿粘贴歌词或媒体文章正文
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: 权威公开资料来源链接
+      description: 请提供维基百科、正版音乐平台、官方频道或正规新闻媒体链接
+      placeholder: https://...
+    validations:
+      required: false
+  - type: checkboxes
+    id: compliance_check
+    attributes:
+      label: 合规确认
+      options:
+        - label: 我确认提交内容仅含公开客观事实，不包含任何歌词、媒体全文、八卦隐私或盗版/网盘链接
+          required: true

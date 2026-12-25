@@ -4,7 +4,9 @@ import {
   Clock,
   Compass,
   Disc3,
+  ExternalLink,
   FileText,
+  GitPullRequest,
   Home,
   ListMusic,
   Moon,
@@ -205,6 +207,18 @@ export function App() {
                 <span className="kbd font-mono">Ctrl K</span>
               </button>
 
+              <a
+                href={SITE_META.githubRepoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="search-trigger"
+                style={{ textDecoration: 'none' }}
+                title={t('在 GitHub 上公开贡献、反馈或联系')}
+              >
+                <GitPullRequest size={15} />
+                <span>{t('GitHub 贡献')}</span>
+              </a>
+
               <div className="control-group" aria-label={t('阅读偏好设置')}>
                 <button
                   type="button"
@@ -361,17 +375,36 @@ export function App() {
               </div>
             </div>
             <div>
-              <strong style={{ display: 'block', marginBottom: '0.45rem' }}>{t('侵权下架与勘误联系')}</strong>
-              <p style={{ margin: '0 0 0.45rem', fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-                {t('如发现版权争议或客观日期/曲目错误，请致信联系处理：')}
+              <strong style={{ display: 'block', marginBottom: '0.45rem' }}>{t('公开贡献与 GitHub 联系')}</strong>
+              <p style={{ margin: '0 0 0.5rem', fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+                {t('欢迎任何人通过 GitHub 提 PR 补充资料；联系站长、勘误或侵权下架均直接走 GitHub Issue（无需发邮件）：')}
               </p>
-              <a
-                href={`mailto:${SITE_META.takedownEmail}`}
-                className="font-mono"
-                style={{ fontWeight: 600 }}
-              >
-                {SITE_META.takedownEmail}
-              </a>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.32rem', fontSize: '0.82rem' }}>
+                <a
+                  href={SITE_META.githubRepoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontWeight: 600 }}
+                >
+                  {t('GitHub 开源仓库（Fork / PR 贡献）')} <ExternalLink size={12} />
+                </a>
+                <a
+                  href={SITE_META.githubCorrectionUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
+                >
+                  {t('提交资料补充 / 事实勘误（Issue）')} <ExternalLink size={12} />
+                </a>
+                <a
+                  href={SITE_META.githubTakedownUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
+                >
+                  {t('版权 / 侵权下架与合规联系（Issue）')} <ExternalLink size={12} />
+                </a>
+              </div>
               <div style={{ marginTop: '0.55rem', fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
                 {t(`档案核对更新日期：${SITE_META.lastUpdated}`)}
               </div>
