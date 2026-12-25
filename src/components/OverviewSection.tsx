@@ -5,6 +5,7 @@ import {
   Compass,
   Disc3,
   ExternalLink,
+  GitPullRequest,
   ListMusic,
   ShieldCheck
 } from 'lucide-react';
@@ -305,6 +306,60 @@ export function OverviewSection({
               </div>
             </a>
           ))}
+        </div>
+      </section>
+
+      <section className="panel" style={{ marginTop: '1.15rem' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '1rem'
+          }}
+        >
+          <div style={{ maxWidth: '66ch' }}>
+            <h2 className="panel-title font-serif" style={{ margin: '0 0 0.35rem' }}>
+              <GitPullRequest size={18} style={{ color: 'var(--accent)' }} />
+              {t('开源共创 · 欢迎任何人通过 GitHub 公开贡献与联系')}
+            </h2>
+            <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
+              {t(
+                '本站源码与全部公开档案数据均托管于 GitHub。欢迎通过 Pull Request 补充最新发行曲目、巡演场次、奖项记录或优化界面交互；如需联系站长、反馈勘误或提出合规下架请求，请直接通过 GitHub Issue 提交（无需发送邮件）。'
+              )}
+            </p>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <a
+              href={SITE_META.githubRepoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary btn-sm"
+            >
+              <GitPullRequest size={14} />
+              {t('GitHub 仓库 / 贡献 PR')}
+              <ExternalLink size={12} />
+            </a>
+            <a
+              href={SITE_META.githubIssuesUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-sm"
+            >
+              {t('通过 GitHub Issue 联系 / 勘误')}
+              <ExternalLink size={12} />
+            </a>
+            <a
+              href={SITE_META.githubContributingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-sm"
+            >
+              {t('贡献指南')}
+              <ExternalLink size={12} />
+            </a>
+          </div>
         </div>
       </section>
     </div>

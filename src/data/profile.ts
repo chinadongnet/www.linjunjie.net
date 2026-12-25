@@ -6,7 +6,13 @@ export const SITE_META = {
   subtitle: '非官方独立纯文字资料整理站',
   coverageSpan: '2003 — 2026',
   lastUpdated: '2026-12-25',
-  takedownEmail: 'notice@linjunjie.net',
+  githubRepoUrl: 'https://github.com/chinadongnet/www.linjunjie.net',
+  githubIssuesUrl: 'https://github.com/chinadongnet/www.linjunjie.net/issues/new/choose',
+  githubTakedownUrl:
+    'https://github.com/chinadongnet/www.linjunjie.net/issues/new?template=takedown-compliance.yml',
+  githubCorrectionUrl:
+    'https://github.com/chinadongnet/www.linjunjie.net/issues/new?template=data-correction.yml',
+  githubContributingUrl: 'https://github.com/chinadongnet/www.linjunjie.net/blob/main/CONTRIBUTING.md',
   mandatoryDisclaimer:
     '非官方个人资料整理站，与林俊杰本人及 JFJ Productions 无关。本站纯静态文字展示、非商业化运营，不提供完整歌词、不搬运全文、不涉八卦隐私、不提供盗版资源链接、不开设评论区。'
 } as const;
@@ -173,7 +179,7 @@ export const COMPLIANCE_PILLARS = [
     details: [
       '不开设评论区、留言板、论坛或用户投稿系统，彻底避免网友发布谣言、粘贴歌词或争议言论引发的管理连带责任。',
       '个人“听歌打卡与收藏清单”功能 100% 运行于访问者本地浏览器（localStorage），不向任何服务器提交数据。',
-      '网站采用纯静态文件部署于中国大陆以外的全球边缘节点（无需大陆 ICP 备案），并设立明确的侵权下架与勘误联系邮箱。'
+      '网站采用纯静态文件部署于中国大陆以外的全球边缘节点（无需大陆 ICP 备案）；项目开源托管于 GitHub，侵权下架、事实勘误与公开贡献统一通过 GitHub Issue / Pull Request 处理（无需发送邮件），且 main 分支受保护并强制通过 CI 合规检查后方可合并上线。'
     ]
   }
 ] as const;

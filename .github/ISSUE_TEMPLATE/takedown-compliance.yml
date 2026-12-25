@@ -1,0 +1,37 @@
+name: 版权 / 侵权下架与合规移除通知
+description: 如权利人或相关方认为本站任意内容存在侵权、混淆或合规风险，请直接通过此表提交处理（无需发送邮件）
+title: "[合规/下架] "
+labels: ["compliance", "takedown"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本站为非官方、非商业化纯文字音乐资料整理站，与林俊杰本人及 JFJ Productions 无关。
+        无需发送邮件，请通过此 GitHub Issue 告知需要修改或移除的条目，核实后将在 48 小时内处理。
+  - type: input
+    id: target_page
+    attributes:
+      label: 涉及页面或具体条目
+      description: 请填写站点路由、专辑/曲目名、巡演场次或具体文字段落
+      placeholder: 例如：#/briefs 某条简讯 / #/discography 某条目
+    validations:
+      required: true
+  - type: dropdown
+    id: reason
+    attributes:
+      label: 诉求类型
+      options:
+        - 著作权 / 文字版权争议
+        - 姓名权 / 商标易混淆表述
+        - 名誉权 / 隐私风险
+        - 外链异常或非正版链接
+        - 其他合规移除请求
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 详细说明与期望处理方式
+      description: 请简述问题原因及希望删除或修订的具体内容（请勿在此粘贴涉隐私信息）
+    validations:
+      required: true

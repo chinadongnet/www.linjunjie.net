@@ -1,4 +1,4 @@
-import { Globe, Mail, Server, ShieldCheck } from 'lucide-react';
+import { ExternalLink, GitPullRequest, Globe, MessageSquareWarning, Server, ShieldCheck } from 'lucide-react';
 import { COMPLIANCE_PILLARS, SITE_META } from '../data/profile';
 
 interface ComplianceSectionProps {
@@ -10,15 +10,15 @@ export function ComplianceSection({ t }: ComplianceSectionProps) {
     <div>
       <header className="section-header">
         <div>
-          <h1 className="section-title font-serif">{t('站点合规规范、技术架构与下架声明')}</h1>
+          <h1 className="section-title font-serif">{t('站点合规规范、开源贡献与 GitHub 联系')}</h1>
           <p className="section-desc">
             {t(
-              '公开透明说明 www.linjunjie.net 的非官方独立定位、五项低风险纯文字合规准则、海外纯静态无备案部署架构及版权/勘误响应通道。'
+              '公开透明说明 www.linjunjie.net 的非官方独立定位、五项低风险纯文字合规准则、海外纯静态部署架构，以及面向所有人的 GitHub 公开贡献与侵权下架通道（无需发送邮件）。'
             )}
           </p>
         </div>
         <span className="tag tag-ok">
-          <ShieldCheck size={14} /> {t('极低风险纯文字模式')}
+          <ShieldCheck size={14} /> {t('极低风险纯文字模式 · GitHub 开源共创')}
         </span>
       </header>
 
@@ -55,20 +55,20 @@ export function ComplianceSection({ t }: ComplianceSectionProps) {
         <section className="panel">
           <h2 className="panel-title font-serif">
             <Server size={18} style={{ color: 'var(--accent)' }} />
-            {t('海外静态架构与工程防线')}
+            {t('海外静态架构与开源 CI 防线')}
           </h2>
           <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
             <li style={{ marginBottom: '0.4rem' }}>
               <strong>{t('海外静态托管')}：</strong>
-              {t('全站为纯静态 HTML/CSS/JS 构建产物，部署于中国大陆以外的全球 CDN 边缘节点，无需大陆服务器与 ICP 备案。')}
+              {t('全站为纯静态 HTML/CSS/JS 构建产物，部署于中国大陆以外的 Cloudflare 全球边缘节点，无需大陆服务器与 ICP 备案。')}
             </li>
             <li style={{ marginBottom: '0.4rem' }}>
               <strong>{t('浏览器级内容安全策略（CSP）')}：</strong>
               {t('通过 HTTP 响应头强制禁用第三方音视频加载（media-src none）、第三方内嵌框架（frame-src none）、表单提交（form-action none）及外部联网追踪（connect-src none）。')}
             </li>
             <li style={{ marginBottom: '0.4rem' }}>
-              <strong>{t('构建期自动化合规门禁')}：</strong>
-              {t('每次打包自动执行合规扫描脚本，校验零盗版网盘域名、零外部图片/音视频嵌入标签、零官方混淆标识及简讯摘要字数上限。')}
+              <strong>{t('受保护的 main 分支与自动化合规门禁')}：</strong>
+              {t('任何外部贡献均须通过 GitHub Pull Request 提交，并自动通过 GitHub Actions 合规扫描（零盗版域名、零外部图片/音视频、零官方混淆词及简讯字数上限）后方可合并发布。')}
             </li>
             <li>
               <strong>{t('零隐私追踪')}：</strong>
@@ -79,35 +79,67 @@ export function ComplianceSection({ t }: ComplianceSectionProps) {
 
         <section className="panel">
           <h2 className="panel-title font-serif">
-            <Mail size={18} style={{ color: 'var(--accent)' }} />
-            {t('侵权通知、下架处理与事实勘误')}
+            <GitPullRequest size={18} style={{ color: 'var(--accent)' }} />
+            {t('通过 GitHub 联系、公开贡献与侵权下架')}
           </h2>
-          <p style={{ margin: '0 0 0.7rem', fontSize: '0.87rem', color: 'var(--ink-secondary)' }}>
+          <p style={{ margin: '0 0 0.75rem', fontSize: '0.87rem', color: 'var(--ink-secondary)' }}>
             {t(
-              '本站所有信息均整理自公开可查的唱片发行目录、颁奖礼名录及权威媒体公开记录。如权利人或相关方认为本站任意文字表述存在侵权、混淆或事实偏差，请随时通过下列邮箱联系处理：'
+              '本站完全开源并欢迎任何人通过 GitHub 公开补充客观资料、修正错误或优化交互；权利人或相关方如有版权下架、合规移除或联系需求，同样无需发送邮件，直接通过 GitHub Issue 提交即可：'
             )}
           </p>
-          <div
-            style={{
-              padding: '0.85rem 1rem',
-              borderRadius: '8px',
-              border: '1px solid var(--border-strong)',
-              background: 'var(--bg-subtle)',
-              marginBottom: '0.75rem'
-            }}
-          >
-            <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>{t('侵权通知与勘误专用邮箱')}</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', marginBottom: '0.85rem' }}>
             <a
-              href={`mailto:${SITE_META.takedownEmail}?subject=${encodeURIComponent('[linjunjie.net] 侵权下架/事实勘误通知')}`}
-              className="font-mono"
-              style={{ fontSize: '1.05rem', fontWeight: 700 }}
+              href={SITE_META.githubTakedownUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary"
+              style={{ justifyContent: 'space-between' }}
             >
-              {SITE_META.takedownEmail}
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                <MessageSquareWarning size={15} />
+                {t('提交版权 / 侵权下架与合规移除通知（GitHub Issue）')}
+              </span>
+              <ExternalLink size={14} />
             </a>
+            <a
+              href={SITE_META.githubCorrectionUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn"
+              style={{ justifyContent: 'space-between' }}
+            >
+              <span>{t('提交客观资料补充 / 事实勘误 / 建议（GitHub Issue）')}</span>
+              <ExternalLink size={14} />
+            </a>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <a
+                href={SITE_META.githubRepoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-sm"
+                style={{ flex: '1 1 180px' }}
+              >
+                <GitPullRequest size={14} />
+                {t('前往 GitHub 仓库 Fork / 提 PR')}
+                <ExternalLink size={12} />
+              </a>
+              <a
+                href={SITE_META.githubContributingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-sm"
+                style={{ flex: '1 1 160px' }}
+              >
+                {t('阅读公开贡献指南')}
+                <ExternalLink size={12} />
+              </a>
+            </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-            <Globe size={14} />
-            <span>{t('核实后将在 48 小时内及时修订或删除相关条目。注：本站合规原则基于通用公开法务常识整理，不构成正式法律意见。')}</span>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.4rem', fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+            <Globe size={14} style={{ flexShrink: 0, marginTop: '0.18rem' }} />
+            <span>
+              {t('合规移除或事实勘误核实后将在 48 小时内修订或删除。注：本站合规原则基于通用公开法务常识整理，不构成正式法律意见。')}
+            </span>
           </div>
         </section>
       </div>

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 浏览线上站点 (www.linjunjie.net)
+    url: https://www.linjunjie.net/
+    about: 查看当前最新部署的林俊杰音乐文字档案（非官方纯文字资料整理站）
+  - name: 阅读公开贡献指南 (CONTRIBUTING.md)
+    url: https://github.com/chinadongnet/www.linjunjie.net/blob/main/CONTRIBUTING.md
+    about: 了解数据文件结构、5 项纯文字合规红线及 Fork / PR 贡献流程
