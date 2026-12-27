@@ -2562,6 +2562,15 @@ export const OTHER_CONCERTS: OtherConcert[] = [
 
 export const GUEST_APPEARANCES: GuestAppearance[] = [
   {
+    "id": "ga-39",
+    "date": "2026-12-26",
+    "year": 2026,
+    "artist": "刘德华",
+    "concert": "About Life 巡回演唱会",
+    "location": "香港红磡体育馆",
+    "songs": "冰雨（合唱） / 修炼爱情（独唱）"
+  },
+  {
     "id": "ga-38",
     "date": "2026-06-13",
     "year": 2026,

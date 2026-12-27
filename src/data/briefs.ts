@@ -7,6 +7,16 @@ import type { NewsBrief } from '../types/archive';
  */
 export const NEWS_BRIEFS: NewsBrief[] = [
   {
+    id: 'brief-2026-12-26',
+    date: '2026-12-26',
+    year: 2026,
+    tag: '巡演舞台',
+    headline: '惊喜担任刘德华香港红馆《About Life》演唱会嘉宾',
+    summary: '2026年12月26日林俊杰现身香港红磡体育馆，担任刘德华《About Life》巡回演唱会第八场嘉宾，同台合唱经典歌曲《冰雨》并独唱代表作《修炼爱情》。',
+    sourceName: '维基百科：林俊杰演唱会列表',
+    sourceUrl: 'https://zh.wikipedia.org/wiki/%E6%9E%97%E4%BF%8A%E6%9D%B0%E6%BC%94%E5%94%B1%E4%BC%9A%E5%88%97%E8%A1%A8'
+  },
+  {
     id: 'brief-2026-12',
     date: '2026-12-25',
     year: 2026,
