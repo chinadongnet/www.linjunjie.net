@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run audit:compliance && tsc -b && vite build",
+    "generate:seo": "node scripts/generate-seo-assets.mjs",
+    "build": "npm run generate:seo && npm run audit:compliance && tsc -b && vite build && node scripts/generate-seo-assets.mjs --postbuild",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "audit:compliance": "node scripts/compliance-audit.mjs"

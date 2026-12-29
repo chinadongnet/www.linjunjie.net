@@ -64,7 +64,7 @@ export function ComplianceSection({ t }: ComplianceSectionProps) {
             </li>
             <li style={{ marginBottom: '0.4rem' }}>
               <strong>{t('浏览器级内容安全策略（CSP）')}：</strong>
-              {t('通过 HTTP 响应头强制禁用第三方音视频加载（media-src none）、第三方内嵌框架（frame-src none）、表单提交（form-action none）及外部联网追踪（connect-src none）。')}
+              {t('通过 HTTP 响应头强制禁用第三方音视频加载（media-src none）、第三方内嵌框架（frame-src none）与表单提交（form-action none），联网请求（connect-src）仅单源白名单锁定只读 https://api.github.com 用于展示开源仓库实时 Star 数。')}
             </li>
             <li style={{ marginBottom: '0.4rem' }}>
               <strong>{t('受保护的 main 分支与自动化合规门禁')}：</strong>

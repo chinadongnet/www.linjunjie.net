@@ -1,0 +1,2703 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-12-29",
+  "site": {
+    "domain": "www.linjunjie.net",
+    "url": "https://www.linjunjie.net/",
+    "title": "林俊杰音乐文字档案",
+    "subtitle": "非官方独立纯文字资料整理站",
+    "coverageSpan": "2003 — 2026",
+    "disclaimer": "非官方个人资料整理站，与林俊杰本人及 JFJ Productions 无关。本站纯静态文字展示、非商业化运营，不提供完整歌词、不搬运全文、不涉八卦隐私、不提供盗版资源链接、不开设评论区。",
+    "isOfficial": false,
+    "isCommercial": false,
+    "llmsTxt": "https://www.linjunjie.net/llms.txt",
+    "llmsFullTxt": "https://www.linjunjie.net/llms-full.txt"
+  },
+  "github": {
+    "repoUrl": "https://github.com/chinadongnet/www.linjunjie.net",
+    "apiUrl": "https://api.github.com/repos/chinadongnet/www.linjunjie.net",
+    "starsSnapshot": 1,
+    "forksSnapshot": 0,
+    "syncedAt": "2026-12-29",
+    "takedownIssueUrl": "https://github.com/chinadongnet/www.linjunjie.net/issues/new?template=takedown-compliance.yml",
+    "correctionIssueUrl": "https://github.com/chinadongnet/www.linjunjie.net/issues/new?template=data-correction.yml"
+  },
+  "artist": {
+    "nameZh": "林俊杰",
+    "nameEn": "JJ Lin",
+    "birthDate": "1981年3月27日",
+    "birthPlace": "新加坡",
+    "ancestry": "福建厦门同安",
+    "education": "新加坡圣安德烈初级学院",
+    "debutDate": "2003年4月10日（首张个人创作专辑《乐行者》）",
+    "occupations": [
+      "唱作歌手",
+      "音乐制作人",
+      "作曲人",
+      "词曲作者"
+    ],
+    "labelsHistory": [
+      "海蝶音乐（2003—2010）",
+      "华纳音乐（2011—2021）",
+      "就是俊杰音乐 JFJ Productions（2007年创立，2022年起全面主导发行与巡演）"
+    ],
+    "publicCrossovers": [
+      "2007年创立个人音乐制作公司就是俊杰音乐（JFJ Productions）",
+      "2008年创立个人潮流品牌 SMG（SMUDGE）",
+      "2016年考取国际汽车联盟（FIA）专业赛车执照",
+      "2016年推出个人音乐纪实电影《听·见林俊杰》",
+      "2016—2018年连续三季担任音乐节目《梦想的声音》常驻导师",
+      "2024年出版出道20周年个人文字传记《超越音符：林俊杰20周年》（与何昕明合著）"
+    ]
+  },
+  "stats": {
+    "studioAlbums": 15,
+    "albumTracks": 197,
+    "otherReleases": 19,
+    "standaloneSingles": 98,
+    "dreamVoiceSongs": 37,
+    "songwritingCredits": 146,
+    "totalCareerCreations": 378,
+    "tourStages": 7,
+    "totalTourShows": 233,
+    "otherConcerts": 39,
+    "guestAppearances": 39,
+    "tourRecords": 14,
+    "totalAwards": 482,
+    "gmaNominations": 22,
+    "gmaWins": 4,
+    "timelineEvents": 27,
+    "newsBriefs": 11,
+    "publishedBooks": 10,
+    "screenWorks": 36
+  },
+  "studioAlbums": [
+    {
+      "order": 1,
+      "catalogNo": "ARCHIVE № 01",
+      "title": "乐行者",
+      "englishTitle": "Music Voyager",
+      "releaseDate": "2003-04-10",
+      "label": "海蝶音乐",
+      "language": "国语",
+      "trackCount": 11,
+      "gmaHighlights": [
+        "第15届金曲奖 最佳演唱新人奖（获奖）"
+      ],
+      "tracks": [
+        {
+          "no": 1,
+          "title": "就是我",
+          "englishTitle": "I'm The One",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 2,
+          "title": "会读书",
+          "englishTitle": "Books",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 3,
+          "title": "翅膀",
+          "englishTitle": "Wings",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 4,
+          "title": "星球",
+          "englishTitle": "Planet",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 5,
+          "title": "冻结",
+          "englishTitle": "Freeze",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 6,
+          "title": "压力",
+          "englishTitle": "Pressure",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 7,
+          "title": "女儿家",
+          "englishTitle": "The Girls",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 8,
+          "title": "星空下的吻",
+          "englishTitle": "Heaven's Kiss",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 9,
+          "title": "让我心动的人",
+          "englishTitle": "My Beloved",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 10,
+          "title": "会有那么一天",
+          "englishTitle": "Someday",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 11,
+          "title": "不懂",
+          "englishTitle": "I Don't Know",
+          "jjRoles": [
+            "作曲"
+          ]
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "catalogNo": "ARCHIVE № 02",
+      "title": "第二天堂",
+      "englishTitle": "Haven",
+      "releaseDate": "2004-06-04",
+      "label": "海蝶音乐",
+      "language": "国语 / 英语",
+      "trackCount": 15,
+      "gmaHighlights": [
+        "第16届金曲奖 最佳作曲人奖《江南》（入围）"
+      ],
+      "tracks": [
+        {
+          "no": 1,
+          "title": "一开始...",
+          "englishTitle": "In The Beginning...",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 2,
+          "title": "第二天堂",
+          "englishTitle": "Haven",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 3,
+          "title": "子弹列车",
+          "englishTitle": "Bullet Train",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 4,
+          "title": "起床了",
+          "englishTitle": "Morning Call",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 5,
+          "title": "豆浆油条",
+          "englishTitle": "Soya Milk Fried Dough Sticks",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 6,
+          "title": "江南",
+          "englishTitle": "River South",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 7,
+          "title": "害怕",
+          "englishTitle": "Fear",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 8,
+          "title": "天使心",
+          "englishTitle": "Angel Heart",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 9,
+          "title": "森林浴",
+          "englishTitle": "In The Woods",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 10,
+          "title": "精灵",
+          "englishTitle": "Elf",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 11,
+          "title": "相信无限",
+          "englishTitle": "Believe In Infinity",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 12,
+          "title": "美人鱼",
+          "englishTitle": "Mermaid",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 13,
+          "title": "距离",
+          "englishTitle": "Distance",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 14,
+          "title": "未完成",
+          "englishTitle": "To Be Continued",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 15,
+          "title": "Endless Road",
+          "englishTitle": "Endless Road",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "制作"
+          ]
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "catalogNo": "ARCHIVE № 03",
+      "title": "编号89757",
+      "englishTitle": "No.89757",
+      "releaseDate": "2005-04-01",
+      "label": "海蝶音乐",
+      "language": "国语",
+      "trackCount": 13,
+      "gmaHighlights": [],
+      "tracks": [
+        {
+          "no": 1,
+          "title": "一千年以前",
+          "englishTitle": "A Thousand Years Before...",
+          "jjRoles": [
+            "作曲",
+            "编曲"
+          ]
+        },
+        {
+          "no": 2,
+          "title": "木乃伊",
+          "englishTitle": "The Mummy",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 3,
+          "title": "编号89757",
+          "englishTitle": "No.89757",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 4,
+          "title": "莎士比亚的天份",
+          "englishTitle": "Shakespeare's Talent",
+          "jjRoles": []
+        },
+        {
+          "no": 5,
+          "title": "突然累了",
+          "englishTitle": "Down Lately",
+          "jjRoles": [
+            "作曲",
+            "编曲"
+          ]
+        },
+        {
+          "no": 6,
+          "title": "明天",
+          "englishTitle": "Tomorrow",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 7,
+          "title": "简简单单",
+          "englishTitle": "Simply",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 8,
+          "title": "无尽的思念",
+          "englishTitle": "I Miss You",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 9,
+          "title": "盗",
+          "englishTitle": "Steal",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 10,
+          "title": "听不懂没关系",
+          "englishTitle": "Gibberish",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 11,
+          "title": "来不及了",
+          "englishTitle": "We're Out Of Time",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 12,
+          "title": "一千年以后",
+          "englishTitle": "A Thousand Years Later",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 13,
+          "title": "被风吹过的夏天",
+          "englishTitle": "Summer Breeze",
+          "featuring": "金莎",
+          "jjRoles": [
+            "作曲"
+          ]
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "catalogNo": "ARCHIVE № 04",
+      "title": "曹操",
+      "englishTitle": "Cao Cao",
+      "releaseDate": "2006-02-17",
+      "label": "海蝶音乐",
+      "language": "国语 / 英语",
+      "trackCount": 12,
+      "gmaHighlights": [
+        "第18届金曲奖 最佳国语男歌手奖（入围）"
+      ],
+      "tracks": [
+        {
+          "no": 1,
+          "title": "只对你说",
+          "englishTitle": "Sarang Heyo",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 2,
+          "title": "曹操",
+          "englishTitle": "Cao Cao",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 3,
+          "title": "熟能生巧",
+          "englishTitle": "Perfection",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 4,
+          "title": "波间带",
+          "englishTitle": "Sign Waves",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 5,
+          "title": "原来",
+          "englishTitle": "Truth",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 6,
+          "title": "不死之身",
+          "englishTitle": "Eternal Life",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 7,
+          "title": "爱情Yogurt",
+          "englishTitle": "Love Yogurt",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 8,
+          "title": "进化论",
+          "englishTitle": "Metamorphosis",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 9,
+          "title": "Now That She's Gone",
+          "englishTitle": "Now That She's Gone",
+          "jjRoles": []
+        },
+        {
+          "no": 10,
+          "title": "你要的不是我",
+          "englishTitle": "Scrubbed Out",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 11,
+          "title": "Down",
+          "englishTitle": "Down",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 12,
+          "title": "流行主教",
+          "englishTitle": "Pop Bishop",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "catalogNo": "ARCHIVE № 05",
+      "title": "西界",
+      "englishTitle": "Westside",
+      "releaseDate": "2007-06-29",
+      "label": "海蝶音乐",
+      "language": "国语 / 粤语",
+      "trackCount": 14,
+      "gmaHighlights": [],
+      "tracks": [
+        {
+          "no": 1,
+          "title": "独白",
+          "englishTitle": "Confession",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 2,
+          "title": "杀手",
+          "englishTitle": "The Killa",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 3,
+          "title": "杀手@续",
+          "englishTitle": "The Awakening",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 4,
+          "title": "西界",
+          "englishTitle": "West Side",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 5,
+          "title": "无聊",
+          "englishTitle": "J-Fusion",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 6,
+          "title": "单挑",
+          "englishTitle": "1VS1",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 7,
+          "title": "K-O",
+          "englishTitle": "K-O",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 8,
+          "title": "大男人·小女孩",
+          "englishTitle": "Boyfr ND, Girlfr ND",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 9,
+          "title": "L-O-V-E",
+          "englishTitle": "L-O-V-E",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 10,
+          "title": "发现爱",
+          "englishTitle": "Love In The Air",
+          "featuring": "金莎",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 11,
+          "title": "不流泪的机场",
+          "englishTitle": "Flying On Your Wings",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 12,
+          "title": "Baby Baby",
+          "englishTitle": "Baby Baby",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 13,
+          "title": "自由不变",
+          "englishTitle": "Freedom",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 14,
+          "title": "江南（粤语版）",
+          "englishTitle": "River South (Cantonese)",
+          "jjRoles": [
+            "作曲"
+          ]
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "catalogNo": "ARCHIVE № 06",
+      "title": "JJ陆",
+      "englishTitle": "Sixology",
+      "releaseDate": "2008-10-18",
+      "label": "海蝶音乐",
+      "language": "国语 / 英语 / 粤语",
+      "trackCount": 15,
+      "gmaHighlights": [],
+      "tracks": [
+        {
+          "no": 1,
+          "title": "Sixology",
+          "englishTitle": "Sixology",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 2,
+          "title": "不潮不用花钱",
+          "englishTitle": "High Fashion",
+          "featuring": "BY2",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 3,
+          "title": "小酒窝",
+          "englishTitle": "Dimples",
+          "featuring": "蔡卓妍",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 4,
+          "title": "黑武士",
+          "englishTitle": "Lord Vader",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 5,
+          "title": "醉赤壁",
+          "englishTitle": "Tale Of The Red Cliff",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 6,
+          "title": "由你选择",
+          "englishTitle": "The Choice Is Yours",
+          "featuring": "农夫",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 7,
+          "title": "Always Online",
+          "englishTitle": "Always Online",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 8,
+          "title": "街道",
+          "englishTitle": "The Streets",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 9,
+          "title": "主角",
+          "englishTitle": "Centerstage",
+          "featuring": "Machi",
+          "jjRoles": [
+            "作词",
+            "作曲"
+          ]
+        },
+        {
+          "no": 10,
+          "title": "我还想她",
+          "englishTitle": "I Still Miss Her",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 11,
+          "title": "点一把火炬",
+          "englishTitle": "Light The Torch",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 12,
+          "title": "期待爱",
+          "englishTitle": "Longing",
+          "featuring": "金莎",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 13,
+          "title": "Cries In A Distance",
+          "englishTitle": "Cries In A Distance",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 14,
+          "title": "爱与希望",
+          "englishTitle": "Love, Hope",
+          "featuring": "重庆市青少年宫银杏童声合唱团",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 15,
+          "title": "小酒窝（粤语版）",
+          "englishTitle": "Dimples (Cantonese)",
+          "featuring": "蔡卓妍",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "catalogNo": "ARCHIVE № 07",
+      "title": "100天",
+      "englishTitle": "Hundred Days",
+      "releaseDate": "2009-12-18",
+      "label": "海蝶音乐",
+      "language": "国语 / 英语",
+      "trackCount": 12,
+      "gmaHighlights": [
+        "第21届金曲奖 最佳国语男歌手奖（入围）"
+      ],
+      "tracks": [
+        {
+          "no": 1,
+          "title": "X",
+          "englishTitle": "X",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 2,
+          "title": "第几个100天",
+          "englishTitle": "Hundred Days",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 3,
+          "title": "加油!",
+          "englishTitle": "Go!",
+          "featuring": "MC HotDog",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 4,
+          "title": "序：曙光",
+          "englishTitle": "Prologue: Twilight",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 5,
+          "title": "无法克制",
+          "englishTitle": "Obsession",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 6,
+          "title": "背对背拥抱",
+          "englishTitle": "Back To Back",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 7,
+          "title": "跟屁虫",
+          "englishTitle": "Copycat",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 8,
+          "title": "一个又一个",
+          "englishTitle": "One By One",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 9,
+          "title": "爱不会绝迹",
+          "englishTitle": "Love Chronicles",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 10,
+          "title": "转动",
+          "englishTitle": "The One",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 11,
+          "title": "妈妈的娜鲁娃",
+          "englishTitle": "Naruwan",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 12,
+          "title": "Still Moving Under Gunfire",
+          "englishTitle": "Still Moving Under Gunfire",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "catalogNo": "ARCHIVE № 08",
+      "title": "她说 概念自选辑",
+      "englishTitle": "She Says",
+      "releaseDate": "2010-12-08",
+      "label": "海蝶音乐",
+      "language": "国语",
+      "trackCount": 14,
+      "gmaHighlights": [
+        "第22届金曲奖 最佳国语男歌手奖（入围）"
+      ],
+      "tracks": [
+        {
+          "no": 1,
+          "title": "她说",
+          "englishTitle": "She Says",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 2,
+          "title": "爱笑的眼睛",
+          "englishTitle": "Smiling Eyes",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 3,
+          "title": "只对你有感觉",
+          "englishTitle": "Only Have Feelings For You",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 4,
+          "title": "当你",
+          "englishTitle": "When You",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 5,
+          "title": "一眼万年",
+          "englishTitle": "Forever",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 6,
+          "title": "保护色",
+          "englishTitle": "Protective Colors",
+          "featuring": "张韶涵",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 7,
+          "title": "握不住的他",
+          "englishTitle": "The Taste of Love",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 8,
+          "title": "心墙",
+          "englishTitle": "Wall",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 9,
+          "title": "我很想爱他",
+          "englishTitle": "I Really Want To Love Him",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 10,
+          "title": "一生的爱",
+          "englishTitle": "Eternal Love",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 11,
+          "title": "记得",
+          "englishTitle": "Remember",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 12,
+          "title": "完美新世界",
+          "englishTitle": "Perfect World",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 13,
+          "title": "I Am",
+          "englishTitle": "I Am",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 14,
+          "title": "真材实料的我",
+          "englishTitle": "The Real Me",
+          "jjRoles": [
+            "作曲"
+          ]
+        }
+      ]
+    },
+    {
+      "order": 9,
+      "catalogNo": "ARCHIVE № 09",
+      "title": "学不会",
+      "englishTitle": "Lost N Found",
+      "releaseDate": "2011-12-31",
+      "label": "华纳音乐",
+      "language": "国语 / 英语",
+      "trackCount": 12,
+      "gmaHighlights": [],
+      "tracks": [
+        {
+          "no": 1,
+          "title": "独奏",
+          "englishTitle": "Prologue",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 2,
+          "title": "学不会",
+          "englishTitle": "Never Learn",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 3,
+          "title": "故事细腻",
+          "englishTitle": "Romantic Mystery",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 4,
+          "title": "那些你很冒险的梦",
+          "englishTitle": "Those Were The Days",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 5,
+          "title": "白羊梦",
+          "englishTitle": "Aries",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 6,
+          "title": "灵魂的共鸣",
+          "englishTitle": "Variation 25: Clash of The Souls",
+          "featuring": "郎朗",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 7,
+          "title": "We Together",
+          "englishTitle": "We Together",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 8,
+          "title": "Cinderella",
+          "englishTitle": "Cinderella",
+          "jjRoles": [
+            "作词",
+            "作曲"
+          ]
+        },
+        {
+          "no": 9,
+          "title": "白兰花",
+          "englishTitle": "Gardenia",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 10,
+          "title": "陌生老朋友",
+          "englishTitle": "Dear Friend",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 11,
+          "title": "不存在的情人",
+          "englishTitle": "Nonexistent",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 12,
+          "title": "Love U U",
+          "englishTitle": "Love U U",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        }
+      ]
+    },
+    {
+      "order": 10,
+      "catalogNo": "ARCHIVE № 10",
+      "title": "因你而在",
+      "englishTitle": "Stories Untold",
+      "releaseDate": "2013-03-13",
+      "label": "华纳音乐",
+      "language": "国语",
+      "trackCount": 11,
+      "gmaHighlights": [
+        "第25届金曲奖 最佳国语男歌手奖（获奖）"
+      ],
+      "tracks": [
+        {
+          "no": 1,
+          "title": "因你而在",
+          "englishTitle": "You N Me",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 2,
+          "title": "零度的亲吻",
+          "englishTitle": "Frozen Kiss",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 3,
+          "title": "黑暗骑士",
+          "englishTitle": "The Dark Knight",
+          "featuring": "五月天阿信",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 4,
+          "title": "修炼爱情",
+          "englishTitle": "Practice Love",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 5,
+          "title": "飞机",
+          "englishTitle": "Fly Back In Time",
+          "featuring": "林俊峰",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 6,
+          "title": "巴洛克先生",
+          "englishTitle": "Mr. Baroque",
+          "featuring": "王力宏（小提琴）",
+          "jjRoles": [
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 7,
+          "title": "One Shot",
+          "englishTitle": "One Shot",
+          "featuring": "王力宏（小提琴）",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 8,
+          "title": "裂缝中的阳光",
+          "englishTitle": "Before Sunrise",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 9,
+          "title": "友人说",
+          "englishTitle": "Somebody",
+          "featuring": "张怀秋",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 10,
+          "title": "十秒的冲动",
+          "englishTitle": "10 Seconds of Insane Bravery",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 11,
+          "title": "以后要做的事",
+          "englishTitle": "Future Tense",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        }
+      ]
+    },
+    {
+      "order": 11,
+      "catalogNo": "ARCHIVE № 11",
+      "title": "新地球",
+      "englishTitle": "Genesis",
+      "releaseDate": "2014-12-27",
+      "label": "华纳音乐",
+      "language": "国语 / 英语",
+      "trackCount": 13,
+      "gmaHighlights": [
+        "第27届金曲奖 最佳音乐录影带奖《I Am Alive》（入围）"
+      ],
+      "tracks": [
+        {
+          "no": 1,
+          "title": "回",
+          "englishTitle": "Intro",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 2,
+          "title": "新地球",
+          "englishTitle": "Brave New World",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 3,
+          "title": "水仙",
+          "englishTitle": "The Water Lily",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 4,
+          "title": "浪漫血液",
+          "englishTitle": "The Romance",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 5,
+          "title": "黑键",
+          "englishTitle": "The Black Keys",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 6,
+          "title": "手心的蔷薇",
+          "englishTitle": "Beautiful",
+          "featuring": "邓紫棋",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 7,
+          "title": "可惜没如果",
+          "englishTitle": "If Only",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 8,
+          "title": "I Am Alive",
+          "englishTitle": "I Am Alive",
+          "featuring": "Jason Mraz",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 9,
+          "title": "爱的鼓励",
+          "englishTitle": "The Angel and the Demon",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 10,
+          "title": "茉莉雨",
+          "englishTitle": "Jasmine Rain",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 11,
+          "title": "生生",
+          "englishTitle": "The Beacon",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 12,
+          "title": "Checkmate",
+          "englishTitle": "Checkmate",
+          "featuring": "郑容和",
+          "jjRoles": [
+            "作词"
+          ]
+        },
+        {
+          "no": 13,
+          "title": "Lamando",
+          "englishTitle": "Lamando",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        }
+      ]
+    },
+    {
+      "order": 12,
+      "catalogNo": "ARCHIVE № 12",
+      "title": "和自己对话",
+      "englishTitle": "From M.E. To Myself",
+      "releaseDate": "2015-12-25",
+      "label": "华纳音乐",
+      "language": "国语 / 英语",
+      "trackCount": 18,
+      "gmaHighlights": [
+        "第27届金曲奖 最佳国语男歌手奖（获奖）",
+        "第27届金曲奖 最佳作曲人奖《不为谁而作的歌》（获奖）",
+        "第27届金曲奖 最佳年度歌曲奖 / 最佳专辑制作人奖（入围）"
+      ],
+      "tracks": [
+        {
+          "no": 1,
+          "title": "序曲：调音",
+          "englishTitle": "Tuning Up",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 2,
+          "title": "不为谁而作的歌",
+          "englishTitle": "Twilight",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 3,
+          "title": "序曲：中场休息",
+          "englishTitle": "Intermission",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 4,
+          "title": "关键词",
+          "englishTitle": "The Key",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 5,
+          "title": "只要有你的地方（晚安版）",
+          "englishTitle": "By Your Side (Bedtime)",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 6,
+          "title": "弹唱",
+          "englishTitle": "A Song for You Till the End of Time",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 7,
+          "title": "有梦不难",
+          "englishTitle": "Adolescent",
+          "featuring": "张怀颢、周信廷",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 8,
+          "title": "序曲：Welcome to the Livehouse",
+          "englishTitle": "Welcome to the Livehouse",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 9,
+          "title": "Too Bad",
+          "englishTitle": "Too Bad",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 10,
+          "title": "你，有没有过（Livehouse版）",
+          "englishTitle": "Roll On (Livehouse)",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 11,
+          "title": "序曲：12年前",
+          "englishTitle": "12 Years",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 12,
+          "title": "现在的我和她",
+          "englishTitle": "No Longer Us",
+          "featuring": "范维仁",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 13,
+          "title": "序曲：海边初",
+          "englishTitle": "The Beach Arrival",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 14,
+          "title": "Lier and Accuser",
+          "englishTitle": "Lier and Accuser",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 15,
+          "title": "独舞",
+          "englishTitle": "The Lone Ranger",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 16,
+          "title": "序曲：海边终",
+          "englishTitle": "The Beach Departure",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 17,
+          "title": "你，有没有过（录音室版）",
+          "englishTitle": "Roll On",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 18,
+          "title": "只要有你的地方（录音室版）",
+          "englishTitle": "By Your Side",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        }
+      ]
+    },
+    {
+      "order": 13,
+      "catalogNo": "ARCHIVE № 13",
+      "title": "伟大的渺小",
+      "englishTitle": "Message in a Bottle",
+      "releaseDate": "2017-12-29",
+      "label": "华纳音乐",
+      "language": "国语 / 英语",
+      "trackCount": 11,
+      "gmaHighlights": [
+        "第29届金曲奖 6 项入围（年度专辑、国语专辑、年度歌曲、最佳作曲人、最佳专辑制作人、最佳国语男歌手）"
+      ],
+      "tracks": [
+        {
+          "no": 1,
+          "title": "圣所",
+          "englishTitle": "Sanctuary",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 2,
+          "title": "伟大的渺小",
+          "englishTitle": "Little Big Us",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 3,
+          "title": "穿越",
+          "englishTitle": "Stay",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 4,
+          "title": "四点四十四",
+          "englishTitle": "Shadows",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 5,
+          "title": "我继续",
+          "englishTitle": "Eagle's Eye",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 6,
+          "title": "剪云者",
+          "englishTitle": "Paper Clouds",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 7,
+          "title": "黑夜问白天",
+          "englishTitle": "53 Dawns",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 8,
+          "title": "丹宁执着",
+          "englishTitle": "Own The Day",
+          "featuring": "消除联萌",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 9,
+          "title": "身为风帆",
+          "englishTitle": "Destiny",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 10,
+          "title": "小瓶子",
+          "englishTitle": "Message In A Bottle",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 11,
+          "title": "Until The Day",
+          "englishTitle": "Until The Day",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "制作"
+          ]
+        }
+      ]
+    },
+    {
+      "order": 14,
+      "catalogNo": "ARCHIVE № 14",
+      "title": "幸存者 • 如你",
+      "englishTitle": "Drifter • Like You Do",
+      "releaseDate": "2020-10-20",
+      "label": "华纳音乐",
+      "language": "国语 / 英语",
+      "trackCount": 14,
+      "gmaHighlights": [
+        "第32届金曲奖 最佳华语男歌手奖（入围）"
+      ],
+      "tracks": [
+        {
+          "no": 1,
+          "title": "最向往的地方",
+          "englishTitle": "Embark",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 2,
+          "title": "交换余生",
+          "englishTitle": "No Turning Back",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 3,
+          "title": "幸存者",
+          "englishTitle": "Drifter",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 4,
+          "title": "离开的那一些",
+          "englishTitle": "The Lost Ones",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 5,
+          "title": "最好是",
+          "englishTitle": "So Be It",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 6,
+          "title": "暂时的记号",
+          "englishTitle": "Passing Through",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 7,
+          "title": "While I Can",
+          "englishTitle": "While I Can",
+          "jjRoles": [
+            "作词",
+            "作曲"
+          ]
+        },
+        {
+          "no": 8,
+          "title": "Like You Do",
+          "englishTitle": "Like You Do",
+          "jjRoles": [
+            "作词",
+            "作曲"
+          ]
+        },
+        {
+          "no": 9,
+          "title": "Not Tonight",
+          "englishTitle": "Not Tonight",
+          "jjRoles": [
+            "作词",
+            "作曲"
+          ]
+        },
+        {
+          "no": 10,
+          "title": "All In Your Mind",
+          "englishTitle": "All In Your Mind",
+          "jjRoles": [
+            "作词",
+            "作曲"
+          ]
+        },
+        {
+          "no": 11,
+          "title": "Head On",
+          "englishTitle": "Head On",
+          "jjRoles": [
+            "作词",
+            "作曲"
+          ]
+        },
+        {
+          "no": 12,
+          "title": "Steady My Love",
+          "englishTitle": "Steady My Love",
+          "jjRoles": [
+            "作词",
+            "作曲"
+          ]
+        },
+        {
+          "no": 13,
+          "title": "Bedroom",
+          "englishTitle": "Bedroom",
+          "featuring": "Anne-Marie",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 14,
+          "title": "Not Tonight (Tomorrow Sounds Good Steve Aoki Remix)",
+          "englishTitle": "Not Tonight (Steve Aoki Remix)",
+          "featuring": "Steve Aoki",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "编曲"
+          ]
+        }
+      ]
+    },
+    {
+      "order": 15,
+      "catalogNo": "ARCHIVE № 15",
+      "title": "重拾_快乐",
+      "englishTitle": "Happily, Painfully After",
+      "releaseDate": "2023-04-21",
+      "label": "就是俊杰音乐（JFJ Productions）",
+      "language": "国语 / 英语",
+      "trackCount": 12,
+      "gmaHighlights": [
+        "第35届金曲奖 最佳华语男歌手奖（入围）",
+        "第35届金曲奖 最佳作曲人奖《愿与愁》（入围）"
+      ],
+      "tracks": [
+        {
+          "no": 1,
+          "title": "愿与愁",
+          "englishTitle": "Dust and Ashes",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 2,
+          "title": "逆光白",
+          "englishTitle": "Liv' a Little",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 3,
+          "title": "孤独娱乐",
+          "englishTitle": "Happily, Painfully After",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 4,
+          "title": "梦不凌乱",
+          "englishTitle": "Braindance",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 5,
+          "title": "自画像",
+          "englishTitle": "Self Portrait",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 6,
+          "title": "谢幕",
+          "englishTitle": "Hero",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 7,
+          "title": "如果我还剩一件事情可以做",
+          "englishTitle": "One Last Thing",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 8,
+          "title": "黑色泡沫",
+          "englishTitle": "Bloom",
+          "jjRoles": [
+            "作曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 9,
+          "title": "你都在",
+          "englishTitle": "Satisfaction",
+          "jjRoles": [
+            "作曲"
+          ]
+        },
+        {
+          "no": 10,
+          "title": "一时的选择",
+          "englishTitle": "A Moment in Time",
+          "jjRoles": [
+            "制作"
+          ]
+        },
+        {
+          "no": 11,
+          "title": "Castle in the Air",
+          "englishTitle": "Castle in the Air",
+          "jjRoles": [
+            "作词",
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        },
+        {
+          "no": 12,
+          "title": "7千3百多天",
+          "englishTitle": "JJ20",
+          "jjRoles": [
+            "作曲",
+            "编曲",
+            "制作"
+          ]
+        }
+      ]
+    }
+  ],
+  "recentSingles": [
+    {
+      "title": "江南（王者荣耀特别版）",
+      "releaseDate": "2026-12-25",
+      "albumNote": "非专辑特别版单曲（王者荣耀王昭君「梦江南」主题合作）"
+    },
+    {
+      "title": "Rise Without A Sound",
+      "releaseDate": "2026-10-10",
+      "albumNote": "非专辑单曲"
+    },
+    {
+      "title": "我对缘分小心翼翼",
+      "releaseDate": "2026-02-27",
+      "albumNote": "非专辑单曲"
+    },
+    {
+      "title": "明日坐标",
+      "releaseDate": "2025-10-09",
+      "albumNote": "非专辑单曲"
+    },
+    {
+      "title": "为你揭晓",
+      "releaseDate": "2025-10-02",
+      "featuring": "张艺兴",
+      "albumNote": "非专辑单曲"
+    },
+    {
+      "title": "瞬间的瞬间",
+      "releaseDate": "2025-09-15",
+      "albumNote": "非专辑单曲"
+    },
+    {
+      "title": "Skibidi",
+      "releaseDate": "2025-08-29",
+      "featuring": "成龙",
+      "albumNote": "非专辑单曲"
+    },
+    {
+      "title": "在月蚀里抱紧我",
+      "releaseDate": "2025-07-06",
+      "featuring": "A-Lin",
+      "albumNote": "非专辑单曲"
+    },
+    {
+      "title": "光阴副本",
+      "releaseDate": "2024-12-24",
+      "albumNote": "非专辑单曲"
+    },
+    {
+      "title": "Turn Of A Page",
+      "releaseDate": "2024-12-24",
+      "albumNote": "非专辑单曲"
+    },
+    {
+      "title": "绝不绝",
+      "releaseDate": "2024-07-20",
+      "albumNote": "非专辑单曲"
+    },
+    {
+      "title": "俯冲的灵魂",
+      "releaseDate": "2024-04-22",
+      "featuring": "动力火车",
+      "albumNote": "结伴"
+    },
+    {
+      "title": "The Show (Steve Aoki & Lucas & Steve Remix)",
+      "releaseDate": "2024-01-12",
+      "featuring": "史蒂夫·青木、卢卡斯和史蒂夫（Lucas & Steve）",
+      "albumNote": "非专辑单曲"
+    }
+  ],
+  "concertTours": [
+    {
+      "order": 7,
+      "title": "JJ20 FINAL LAP 世界巡回演唱会",
+      "englishTitle": "JJ20 FINAL LAP World Tour",
+      "dateRange": "2024-12-28 — 2025-07-13",
+      "totalShows": 27,
+      "citiesCount": 15,
+      "attendanceNote": "与前期 JJ20 阶段合并累计 45 城、104 场演出"
+    },
+    {
+      "order": 6,
+      "title": "JJ20 世界巡回演唱会",
+      "englishTitle": "JJ20 World Tour",
+      "dateRange": "2022-11-04 — 2024-11-03",
+      "totalShows": 77,
+      "citiesCount": 40,
+      "attendanceNote": "累计动员约 260 万观众"
+    },
+    {
+      "order": 5,
+      "title": "圣所 / 圣所 2.0 / 圣所终点站世界巡回演唱会",
+      "englishTitle": "Sanctuary World Tour",
+      "dateRange": "2018-03-17 — 2021-07-10",
+      "totalShows": 67,
+      "citiesCount": 44,
+      "attendanceNote": "系列累计动员约 160 万观众"
+    },
+    {
+      "order": 4,
+      "title": "时线 / 时线：新地球世界巡回演唱会",
+      "englishTitle": "Timeline World Tour",
+      "dateRange": "2013-07-13 — 2015-12-19",
+      "totalShows": 42,
+      "citiesCount": 30,
+      "attendanceNote": "横跨四大洲，累计动员逾 50 万观众"
+    },
+    {
+      "order": 3,
+      "title": "I AM 世界巡回演唱会",
+      "englishTitle": "I AM World Tour",
+      "dateRange": "2010-08-21 — 2011-04-02",
+      "totalShows": 11,
+      "citiesCount": 10
+    },
+    {
+      "order": 2,
+      "title": "杰伴 2009 世界巡回演唱会",
+      "englishTitle": "JJ Lin World Tour 2009",
+      "dateRange": "2009-03-28 — 2009-06-20",
+      "totalShows": 2,
+      "citiesCount": 2
+    },
+    {
+      "order": 1,
+      "title": "就是俊杰世界巡回演唱会",
+      "englishTitle": "Just JJ World Tour",
+      "dateRange": "2006-06-10 — 2007-10-14",
+      "totalShows": 7,
+      "citiesCount": 6
+    }
+  ],
+  "goldenMelodyAwards": [
+    {
+      "year": 2024,
+      "edition": "第35届",
+      "category": "最佳华语男歌手奖",
+      "work": "林俊杰／《重拾_快乐》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2024,
+      "edition": "第35届",
+      "category": "最佳作曲人奖",
+      "work": "林俊杰／《愿与愁》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2021,
+      "edition": "第32届",
+      "category": "最佳华语男歌手奖",
+      "work": "林俊杰／《幸存者 · 如你》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2018,
+      "edition": "第29届",
+      "category": "年度专辑奖",
+      "work": "《伟大的渺小》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2018,
+      "edition": "第29届",
+      "category": "年度国语专辑奖",
+      "work": "《伟大的渺小》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2018,
+      "edition": "第29届",
+      "category": "年度歌曲奖",
+      "work": "《伟大的渺小》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2018,
+      "edition": "第29届",
+      "category": "最佳作曲人奖",
+      "work": "林俊杰／《伟大的渺小》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2018,
+      "edition": "第29届",
+      "category": "最佳专辑制作人奖",
+      "work": "林俊杰／《伟大的渺小》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2018,
+      "edition": "第29届",
+      "category": "最佳国语男歌手奖",
+      "work": "林俊杰／《伟大的渺小》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2016,
+      "edition": "第27届",
+      "category": "最佳音乐视频奖",
+      "work": "《I Am Alive（feat. Jason Mraz）》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2016,
+      "edition": "第27届",
+      "category": "最佳作曲人奖",
+      "work": "林俊杰／《不为谁而作的歌》",
+      "outcome": "won"
+    },
+    {
+      "year": 2016,
+      "edition": "第27届",
+      "category": "最佳专辑制作人奖",
+      "work": "林俊杰／《和自己对话》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2016,
+      "edition": "第27届",
+      "category": "最佳国语男歌手奖",
+      "work": "林俊杰／《和自己对话》",
+      "outcome": "won"
+    },
+    {
+      "year": 2016,
+      "edition": "第27届",
+      "category": "最佳年度歌曲奖",
+      "work": "《不为谁而作的歌》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2015,
+      "edition": "第26届",
+      "category": "最佳作曲人奖",
+      "work": "林俊杰／《你给我听好》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2015,
+      "edition": "第26届",
+      "category": "最佳单曲制作人奖",
+      "work": "林俊杰／《你给我听好》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2014,
+      "edition": "第25届",
+      "category": "最佳国语男歌手奖",
+      "work": "林俊杰／《因你而在》",
+      "outcome": "won"
+    },
+    {
+      "year": 2011,
+      "edition": "第22届",
+      "category": "最佳国语男歌手奖",
+      "work": "林俊杰／《她说》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2010,
+      "edition": "第21届",
+      "category": "最佳国语男歌手奖",
+      "work": "林俊杰／《100天》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2007,
+      "edition": "第18届",
+      "category": "最佳国语男歌手奖",
+      "work": "林俊杰／《曹操》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2005,
+      "edition": "第16届",
+      "category": "最佳作曲人奖",
+      "work": "林俊杰／《江南》",
+      "outcome": "nominated"
+    },
+    {
+      "year": 2004,
+      "edition": "第15届",
+      "category": "最佳演唱新人奖",
+      "work": "林俊杰／《乐行者》",
+      "outcome": "won"
+    }
+  ],
+  "recentBriefs": [
+    {
+      "id": "brief-2026-12-26",
+      "date": "2026-12-26",
+      "year": 2026,
+      "tag": "巡演舞台",
+      "headline": "惊喜担任刘德华香港红馆《About Life》演唱会嘉宾",
+      "summary": "2026年12月26日林俊杰现身香港红磡体育馆，担任刘德华《About Life》巡回演唱会第八场嘉宾，同台合唱经典歌曲《冰雨》并独唱代表作《修炼爱情》。",
+      "sourceName": "维基百科：林俊杰演唱会列表",
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E6%9E%97%E4%BF%8A%E6%9D%B0%E6%BC%94%E5%94%B1%E4%BC%9A%E5%88%97%E8%A1%A8"
+    },
+    {
+      "id": "brief-2026-12",
+      "date": "2026-12-25",
+      "year": 2026,
+      "tag": "音乐发行",
+      "headline": "推出全新编曲《江南（王者荣耀特别版）》及官方 MV",
+      "summary": "2026年12月25日林俊杰应《王者荣耀》邀请，为王昭君无双皮肤「梦江南」重新编曲并演绎特别版《江南》，同日上线官方 MV（由林俊杰制作、赖暐哲编排弦乐与民乐）。",
+      "sourceName": "YouTube 官方频道 (@jjlin)",
+      "sourceUrl": "https://www.youtube.com/watch?v=Ho1BoeodqL0"
+    },
+    {
+      "id": "brief-2026-10",
+      "date": "2026-10-10",
+      "year": 2026,
+      "tag": "音乐发行",
+      "headline": "新加坡 F1 大奖赛压轴首唱并上线全新英文单曲《Rise Without A Sound》",
+      "summary": "2026年10月9日林俊杰担任新加坡F1大奖赛主舞台压轴嘉宾，带来90分钟限定演出并全球首唱由其包办词曲的新英文单曲《Rise Without A Sound》，歌曲次日全平台上线。",
+      "sourceName": "联合早报（公开检索）",
+      "sourceUrl": "https://www.zaobao.com.sg/search?k=%E6%9E%97%E4%BF%8A%E6%9D%B0"
+    },
+    {
+      "id": "brief-2026-awards",
+      "date": "2026-04-19",
+      "year": 2026,
+      "tag": "奖项荣誉",
+      "headline": "凭《瞬间的瞬间》入围香港电影金像奖，并于 COMPASS 2026 入选名人堂",
+      "summary": "2026年林俊杰凭电影《他年她日》主题曲《瞬间的瞬间》入围香港电影金像奖最佳原创电影歌曲，同年在新加坡词曲版权协会颁奖礼再获年度本地歌手并凭《可惜没如果》入选名人堂。",
+      "sourceName": "维基百科获奖台账",
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E6%9E%97%E4%BF%8A%E6%9D%B0"
+    },
+    {
+      "id": "brief-2026-02",
+      "date": "2026-02-27",
+      "year": 2026,
+      "tag": "音乐发行",
+      "headline": "携手方文山推出影视剧《逐玉》主题曲《我对缘分小心翼翼》",
+      "summary": "林俊杰于2026年2月27日发行古风抒情影视原声单曲《我对缘分小心翼翼》，由方文山作词、林俊杰作曲演唱，作为剧集《逐玉》主题曲在各大正版平台上线。",
+      "sourceName": "YouTube 官方频道 (@jjlin)",
+      "sourceUrl": "https://www.youtube.com/@jjlin"
+    },
+    {
+      "id": "brief-2025-10",
+      "date": "2025-10-09",
+      "year": 2025,
+      "tag": "音乐发行",
+      "headline": "2025 年秋季连续推出《瞬间的瞬间》《为你揭晓》与《明日坐标》",
+      "summary": "2025年9月至10月间，林俊杰接连发表电影《他年她日》主题曲《瞬间的瞬间》、与张艺兴合作的《为你揭晓》，以及《王者荣耀》十周年版本主题曲《明日坐标》。",
+      "sourceName": "Apple Music 正版曲库",
+      "sourceUrl": "https://music.apple.com/artist/jj-lin/216635866"
+    },
+    {
+      "id": "brief-2025-07-song",
+      "date": "2025-07-06",
+      "year": 2025,
+      "tag": "音乐发行",
+      "headline": "携手 A-Lin 推出合作对唱单曲《在月蚀里抱紧我》",
+      "summary": "林俊杰与实力女歌手 A-Lin 于2025年7月6日发布抒情合唱单曲《在月蚀里抱紧我》（Hold Me Close），8月底另推出跨界单曲《Skibidi》。",
+      "sourceName": "Spotify 正版曲库",
+      "sourceUrl": "https://open.spotify.com/artist/7Dx7RhX0mFuXhCOUgB01uM"
+    },
+    {
+      "id": "brief-2025-07-tour",
+      "date": "2025-07-13",
+      "year": 2025,
+      "tag": "巡演舞台",
+      "headline": "《JJ20 FINAL LAP》北京鸟巢连演 9 场收官，全系列累计 104 场",
+      "summary": "继2025年先后唱响香港启德主场馆与台北大巨蛋后，林俊杰于6月底至7月13日在北京国家体育场连开9场，历时近三年的“JJ20”系列巡演以45城104场圆满落幕。",
+      "sourceName": "中央社 CNA（公开检索）",
+      "sourceUrl": "https://www.cna.com.tw/search/hysearchws.aspx?q=%E6%9E%97%E4%BF%8A%E6%9D%B0"
+    },
+    {
+      "id": "brief-2024-12",
+      "date": "2024-12-28",
+      "year": 2024,
+      "tag": "巡演舞台",
+      "headline": "推出主题曲《光阴副本》并于新加坡启航 JJ20 FINAL LAP 巡演",
+      "summary": "2024年12月24日同步发行巡演主题曲《光阴副本》与英文版《Turn Of A Page》，12月28日至29日在新加坡国家体育场正式开启27场升级版全球巡演。",
+      "sourceName": "维基百科巡演年表",
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E6%9E%97%E4%BF%8A%E6%9D%B0"
+    },
+    {
+      "id": "brief-2024-06",
+      "date": "2024-06-29",
+      "year": 2024,
+      "tag": "奖项荣誉",
+      "headline": "凭《重拾_快乐》与《愿与愁》入围第 35 届台湾金曲奖两项大奖",
+      "summary": "在第35届台湾金曲奖中，林俊杰凭借出道20周年专辑《重拾_快乐》与主打单曲《愿与愁》分别获得最佳华语男歌手奖与最佳作曲人奖提名。",
+      "sourceName": "台湾金曲奖官网（GMA）",
+      "sourceUrl": "https://gma.tavis.tw/"
+    },
+    {
+      "id": "brief-2024-book",
+      "date": "2024-03-27",
+      "year": 2024,
+      "tag": "出版纪实",
+      "headline": "出版出道 20 周年个人文字传记《超越音符：林俊杰20周年》",
+      "summary": "林俊杰与编剧何昕明合著的首部个人文字传记《超越音符：林俊杰20周年》正式出版，以三幕剧结构记录出道二十年的音乐创作历程。",
+      "sourceName": "维基百科公开书目",
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E6%9E%97%E4%BF%8A%E6%9D%B0"
+    }
+  ],
+  "books": [
+    {
+      "id": "bk-9",
+      "title": "超越音符：林俊杰20周年（平装版）",
+      "publishDate": "2024-12-24",
+      "year": 2024,
+      "author": "林俊杰 / 何昕明",
+      "region": "台湾",
+      "publisher": "时报出版",
+      "isbn": "ISBN 9786264190657"
+    },
+    {
+      "id": "bk-10",
+      "title": "超越音符：林俊杰20周年（精装礼盒版）",
+      "publishDate": "2024-12-24",
+      "year": 2024,
+      "author": "林俊杰 / 何昕明",
+      "region": "台湾",
+      "publisher": "时报出版",
+      "isbn": "—"
+    },
+    {
+      "id": "bk-7",
+      "title": "超越音符：林俊杰20周年（通行版）",
+      "publishDate": "2024-11-21",
+      "year": 2024,
+      "author": "林俊杰 / 何昕明",
+      "region": "中国大陆",
+      "publisher": "江苏凤凰文艺出版社",
+      "isbn": "ISBN 9787559490742"
+    },
+    {
+      "id": "bk-8",
+      "title": "超越音符：林俊杰20周年（限量珍藏版）",
+      "publishDate": "2024-11-21",
+      "year": 2024,
+      "author": "林俊杰 / 何昕明",
+      "region": "中国大陆",
+      "publisher": "江苏凤凰文艺出版社",
+      "isbn": "ISBN 9787559490759"
+    },
+    {
+      "id": "bk-5",
+      "title": "记得",
+      "publishDate": "2012-03-27",
+      "year": 2012,
+      "author": "林俊杰",
+      "region": "台湾",
+      "publisher": "美好事物媒体整合有限公司",
+      "isbn": "ISBN 9789868593497"
+    },
+    {
+      "id": "bk-6",
+      "title": "记得",
+      "publishDate": "2012-03-27",
+      "year": 2012,
+      "author": "林俊杰",
+      "region": "中国大陆",
+      "publisher": "湖南文艺出版社",
+      "isbn": "ISBN 9787540454272"
+    },
+    {
+      "id": "bk-4",
+      "title": "原来我不帅：JJ宅男初体验",
+      "publishDate": "2008-02-29",
+      "year": 2008,
+      "author": "卫视中文台",
+      "region": "台湾",
+      "publisher": "圆神出版",
+      "isbn": "ISBN 9789861332338"
+    },
+    {
+      "id": "bk-3",
+      "title": "乐行者：林俊杰",
+      "publishDate": "2008-01-01",
+      "year": 2008,
+      "author": "榆杨",
+      "region": "中国大陆",
+      "publisher": "中国城市出版社",
+      "isbn": "ISBN 9787507419542"
+    },
+    {
+      "id": "bk-1",
+      "title": "进化论",
+      "publishDate": "2006-01-20",
+      "year": 2006,
+      "author": "林俊杰",
+      "region": "台湾",
+      "publisher": "海蝶音乐",
+      "isbn": "ISBN 0891490272"
+    },
+    {
+      "id": "bk-2",
+      "title": "进化论",
+      "publishDate": "2006-01-20",
+      "year": 2006,
+      "author": "林俊杰",
+      "region": "中国大陆",
+      "publisher": "中国文联出版社",
+      "isbn": "ISBN 9787505952348"
+    }
+  ],
+  "faqs": [
+    {
+      "id": "faq-discography",
+      "question": "林俊杰出道至今共发行了多少张录音室专辑与单曲？",
+      "answer": "自 2003 年 4 月 10 日凭首张全创作专辑《乐行者》出道至 2026 年底，林俊杰共发行 15 张正规录音室专辑（收录 197 首专辑曲目），代表作涵盖《第二天堂（江南）》《编号89757》《曹操》《JJ陆》《她说》《学不会》《因你而在》《新地球》《和自己对话》《伟大的渺小》《幸存者 • 如你》及 20 周年专辑《重拾_快乐》；另编目 19 张现场/精选/EP 发行、98 首独立与合作单曲（最新至 2026-12-25《江南（王者荣耀特别版）》）及 37 首《梦想的声音》改编舞台曲目。"
+    },
+    {
+      "id": "faq-awards",
+      "question": "林俊杰获得过几次台湾金曲奖（GMA）？2026 年最新奖项记录是什么？",
+      "answer": "林俊杰在台湾金曲奖累计入围 22 次、获奖 4 次：包括第 15 届最佳演唱新人奖（《乐行者》）、第 25 届最佳国语男歌手奖（《因你而在》），以及第 27 届最佳国语男歌手奖与最佳作曲人奖（《和自己对话》／《不为谁而作的歌》）。2026 年凭电影《他年她日》主题曲《瞬间的瞬间》入围香港电影金像奖最佳原创电影歌曲，并于 2026 年新加坡词曲版权协会（COMPASS）颁奖礼再获年度本地歌手并凭《可惜没如果》入选名人堂。本站总计整理 482 条公开获奖与提名台账。"
+    },
+    {
+      "id": "faq-tours",
+      "question": "林俊杰举办过几轮个人世界巡回演唱会？累计多少场次？",
+      "answer": "自 2006 年启动首次个人巡演以来，林俊杰共举办 6 大系列（7 个阶段）世界巡回演唱会，逐场编目达 233 场，包括《就是俊杰》《杰伴2009》《I AM》《时线 TimeLine》《圣所 Sanctuary》及《JJ20 / JJ20 FINAL LAP》。其中《JJ20》全系列横跨 2022 至 2025 年、走过 45 城共 104 场，并于 2025 年 6 月至 7 月在北京国家体育场（鸟巢）连演 9 场收官。本站另录 39 场专场/音乐节及 39 次演唱会嘉宾记录（更新至 2026-12-26 刘德华香港红馆场次）。"
+    },
+    {
+      "id": "faq-songwriting",
+      "question": "林俊杰为其他歌手创作或制作过哪些代表歌曲？",
+      "answer": "本站整理了林俊杰自 2000 年以来为其他歌手担任作曲、作词、编曲或制作的 146 首幕后作品（全生涯公开音乐创作总数 378 首），代表作品包括张惠妹《记得》、王心凌《当你》、陈奕迅《阴天快乐》《你给我听好》、S.H.E《一眼万年》、飞轮海与 Hebe《只对你有感觉》、徐若瑄《爱笑的眼睛》及郭静《心墙》等；此外还收录 10 条出版书籍 ISBN 与 36 条公开影视综艺履历。"
+    },
+    {
+      "id": "faq-official-compliance",
+      "question": "www.linjunjie.net 是官方网站吗？为何不展示完整歌词与下载链接？",
+      "answer": "不是。www.linjunjie.net 是非官方个人纯文字资料整理站，与林俊杰本人及 JFJ Productions 无关，全程非商业化、零广告、零评论区。为严格遵守著作权法与平台合规边界，本站仅整理公开客观音乐目录与演艺事实，绝不展示任何歌词文本、不搬运长文报道、不涉八卦隐私，也不提供任何未授权音频或网盘资源；全部收听入口均直链 Apple Music、Spotify、QQ音乐、网易云音乐及 YouTube 官方频道等正版平台。"
+    },
+    {
+      "id": "faq-contribute",
+      "question": "如何支持本站、补充客观资料或提交版权下架联系？",
+      "answer": "本站全部源码与公开档案数据开源托管于 GitHub（github.com/chinadongnet/www.linjunjie.net）。欢迎免费为仓库点亮 GitHub Star 支持持续维护，或直接提交 Pull Request / Issue 补充最新公开作品、巡演场次与事实勘误；所有修改均须通过自动化合规检查后方可合并上线。如涉及版权或合规移除需求，请直接通过 GitHub 侵权下架 Issue 通道联系（无需发送邮件）。"
+    }
+  ],
+  "officialPlatforms": [
+    {
+      "name": "Apple Music",
+      "category": "streaming",
+      "url": "https://music.apple.com/artist/jj-lin/216635866"
+    },
+    {
+      "name": "Spotify",
+      "category": "streaming",
+      "url": "https://open.spotify.com/artist/7Dx7RhX0mFuXhCOUgB01uM"
+    },
+    {
+      "name": "QQ 音乐",
+      "category": "streaming",
+      "url": "https://y.qq.com/n/ryqq/singer/001BLpXF2DyJe2"
+    },
+    {
+      "name": "网易云音乐",
+      "category": "streaming",
+      "url": "https://music.163.com/#/artist?id=3684"
+    },
+    {
+      "name": "YouTube 官方频道 (@jjlin)",
+      "category": "video",
+      "url": "https://www.youtube.com/@jjlin"
+    },
+    {
+      "name": "KKBOX",
+      "category": "streaming",
+      "url": "https://www.kkbox.com/sg/tc/search.php?word=JJ+Lin"
+    },
+    {
+      "name": "哔哩哔哩 (Bilibili)",
+      "category": "video",
+      "url": "https://search.bilibili.com/all?keyword=%E6%9E%97%E4%BF%8A%E6%9D%B0"
+    },
+    {
+      "name": "维基百科（中文条目）",
+      "category": "reference",
+      "url": "https://zh.wikipedia.org/wiki/%E6%9E%97%E4%BF%8A%E6%9D%B0"
+    }
+  ],
+  "complianceRules": [
+    {
+      "no": "01",
+      "title": "文字著作权边界",
+      "policy": "零歌词、零全文搬运、纯客观事实编目"
+    },
+    {
+      "no": "02",
+      "title": "名誉权与隐私权保护",
+      "policy": "只录公开演艺事实，拒绝八卦与非公开隐私"
+    },
+    {
+      "no": "03",
+      "title": "姓名权与商标防混淆",
+      "policy": "非官方独立定位、非商业化运营"
+    },
+    {
+      "no": "04",
+      "title": "外链合规与反盗版",
+      "policy": "仅链接正版授权平台与权威公开数据源"
+    },
+    {
+      "no": "05",
+      "title": "零用户发言与海外静态架构",
+      "policy": "无评论区、无后端 UGC、海外静态托管"
+    }
+  ]
+}

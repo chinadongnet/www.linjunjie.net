@@ -226,6 +226,40 @@ button {
   background: var(--bg-hover);
 }
 
+.star-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 42%, var(--border));
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.star-pill-btn:hover {
+  text-decoration: none;
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+.star-pill-icon {
+  flex-shrink: 0;
+}
+
+.star-pill-count {
+  font-size: 0.76rem;
+  padding: 0.04rem 0.42rem;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid color-mix(in srgb, var(--gold) 32%, var(--border));
+  color: var(--ink);
+}
+
 .kbd {
   font-size: 0.72rem;
   padding: 0.08rem 0.36rem;
@@ -931,6 +965,11 @@ button {
   border-color: var(--border);
 }
 
+.search-hit .tag {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 /* ==========================================================================
    Charts (Pure SVG)
    ========================================================================== */
@@ -997,6 +1036,283 @@ button {
   gap: 0.6rem;
   font-size: 0.78rem;
   color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   FAQ Accordion & Interactive GitHub Star Support Banner
+   ========================================================================== */
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.faq-item[open] {
+  border-color: var(--border-strong);
+}
+
+.faq-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.8rem 1rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.faq-summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-summary::after {
+  content: '+';
+  font-family: ui-monospace, monospace;
+  font-size: 1.05rem;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.faq-item[open] .faq-summary::after {
+  content: '−';
+}
+
+.faq-answer {
+  margin: 0;
+  padding: 0 1rem 0.9rem;
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+  line-height: 1.72;
+  border-top: 1px dashed var(--border);
+  padding-top: 0.72rem;
+}
+
+.support-banner {
+  position: relative;
+  overflow: visible;
+  border-color: color-mix(in srgb, var(--gold) 40%, var(--border));
+  background:
+    radial-gradient(
+      circle at 88% 18%,
+      color-mix(in srgb, var(--gold) 14%, transparent),
+      transparent 52%
+    ),
+    var(--bg-elevated);
+  transition: box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.support-banner--celebrating {
+  border-color: var(--gold);
+  animation: support-ring-pulse 0.95s ease-out;
+}
+
+.support-banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.15rem;
+}
+
+.support-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.support-cheer-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.support-cheer-btn {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1.15rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--gold);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--gold) 16%, var(--bg-elevated)),
+    color-mix(in srgb, var(--accent) 10%, var(--bg-elevated))
+  );
+  color: var(--ink);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--gold) 18%, transparent);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.support-cheer-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--gold) 26%, transparent);
+}
+
+.support-cheer-btn:active,
+.support-cheer-btn.is-bursting {
+  transform: scale(0.97);
+}
+
+.support-cheer-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.support-cheer-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.25;
+}
+
+.support-cheer-text strong {
+  font-size: 0.92rem;
+}
+
+.support-cheer-text span {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin-top: 0.12rem;
+}
+
+.starlight-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: visible;
+}
+
+.starlight-particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 1.08rem;
+  line-height: 1;
+  user-select: none;
+  opacity: 0;
+  animation: starlight-burst 0.95s cubic-bezier(0.16, 0.84, 0.34, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+.starlight-particle--gold {
+  color: var(--gold);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--gold) 45%, transparent);
+}
+
+.starlight-particle--accent {
+  color: var(--accent);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+@keyframes starlight-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -80px)))
+      scale(var(--scale, 1)) rotate(var(--rot, 24deg));
+  }
+}
+
+@keyframes support-ring-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 45%, transparent);
+  }
+  65% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--gold) 0%, transparent);
+  }
+  100% {
+    box-shadow: var(--shadow);
+  }
+}
+
+.support-thankyou {
+  margin-top: 0.95rem;
+  padding: 0.62rem 0.85rem;
+  border-radius: 8px;
+  background: var(--gold-soft);
+  border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.support-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.support-github-cta {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg-elevated);
+  font-weight: 600;
+}
+
+.support-github-cta:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.support-github-cta.is-highlighted {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 3px var(--gold-soft);
+}
+
+.support-cta-count {
+  padding: 0.05rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starlight-particle,
+  .support-banner--celebrating {
+    animation: none !important;
+  }
+  .starlight-stage {
+    display: none;
+  }
 }
 
 /* ==========================================================================

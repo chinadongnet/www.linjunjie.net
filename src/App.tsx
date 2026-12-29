@@ -13,6 +13,7 @@ import {
   PenTool,
   Search,
   ShieldCheck,
+  Star,
   Sun,
   Type
 } from 'lucide-react';
@@ -29,6 +30,7 @@ import { TimelineSection } from './components/TimelineSection';
 import { ToursSection } from './components/ToursSection';
 import { TracksSection } from './components/TracksSection';
 import { SITE_META } from './data/profile';
+import { useGithubStats } from './hooks/useGithubStats';
 import { useLocalArchive } from './hooks/useLocalArchive';
 import type { FontScale, RouteId, ThemeMode } from './types/archive';
 import type { SearchHit } from './utils/searchEngine';
@@ -52,18 +54,88 @@ function parseHashRoute(): RouteId {
   return VALID_ROUTES.includes(raw) ? raw : 'overview';
 }
 
-const NAV_ITEMS: { id: RouteId; label: string; icon: typeof Home }[] = [
-  { id: 'overview', label: '档案总览', icon: Home },
-  { id: 'discography', label: '专辑全集', icon: Disc3 },
-  { id: 'tracks', label: '全曲目索引', icon: ListMusic },
-  { id: 'songwriting', label: '为他人创作', icon: PenTool },
-  { id: 'tours', label: '巡演年表', icon: Compass },
-  { id: 'awards', label: '奖项荣誉', icon: Award },
-  { id: 'timeline', label: '演艺大事记', icon: Clock },
-  { id: 'briefs', label: '客观简讯', icon: FileText },
-  { id: 'library', label: '本地清单', icon: BookmarkCheck },
-  { id: 'compliance', label: '合规与声明', icon: ShieldCheck }
+const NAV_ITEMS: { id: RouteId; label: string; icon: typeof Home; description: string }[] = [
+  {
+    id: 'overview',
+    label: '档案总览',
+    icon: Home,
+    description:
+      '非官方、非商业化纯文字音乐资料整理站（www.linjunjie.net）。系统收录林俊杰自2003年出道至2026年的15张录音室专辑、98首单曲、146首为他人创作、233场世界巡演、482条奖项记录与正版平台入口。'
+  },
+  {
+    id: 'discography',
+    label: '专辑全集',
+    icon: Disc3,
+    description:
+      '林俊杰 2003—2026 全部 15 张正规录音室专辑逐曲目录（标注词曲编制作角色）、现场/精选/EP 发行、出版书籍 ISBN 与影视综艺公开档案。'
+  },
+  {
+    id: 'tracks',
+    label: '全曲目索引',
+    icon: ListMusic,
+    description:
+      '跨录音室专辑、独立单曲与《梦想的声音》改编现场的林俊杰全曲目统一检索索引，支持简体繁体互搜与本地听歌进度打卡（零歌词、正版直链）。'
+  },
+  {
+    id: 'songwriting',
+    label: '为他人创作',
+    icon: PenTool,
+    description:
+      '林俊杰自 2000 年起为张惠妹、王心凌、陈奕迅、S.H.E 等歌手担任作曲、作词、编曲或制作的 146 首公开幕后音乐创作完整档案。'
+  },
+  {
+    id: 'tours',
+    label: '巡演年表',
+    icon: Compass,
+    description:
+      '林俊杰 6 大系列（7 阶段）共 233 场世界巡回演唱会逐场时间、城市、场馆与嘉宾记录，涵盖 JJ20 / JJ20 FINAL LAP 104 场完整年表。'
+  },
+  {
+    id: 'awards',
+    label: '奖项荣誉',
+    icon: Award,
+    description:
+      '林俊杰 2003—2026 全部 482 条公开颁奖礼获奖与提名台账，完整梳理台湾金曲奖 22 次入围 4 次获奖及 2026 年最新荣誉。'
+  },
+  {
+    id: 'timeline',
+    label: '演艺大事记',
+    icon: Clock,
+    description:
+      '1999—2026 年林俊杰音乐生涯公开演艺大事记时间轴，客观记录重要专辑发行、巡演里程碑与奖项节点。'
+  },
+  {
+    id: 'briefs',
+    label: '客观简讯',
+    icon: FileText,
+    description:
+      '林俊杰 2024—2026 公开音乐发行、巡演与奖项客观简讯，严格遵循 1~2 句原创事实摘要并附权威来源外链。'
+  },
+  {
+    id: 'library',
+    label: '本地清单',
+    icon: BookmarkCheck,
+    description:
+      '纯本地浏览器 localStorage 听歌打卡、收藏歌单与 JSON 备份恢复工具，零账号、零云端上报。'
+  },
+  {
+    id: 'compliance',
+    label: '合规与声明',
+    icon: ShieldCheck,
+    description:
+      'www.linjunjie.net 五项纯文字法律合规准则、海外纯静态 CSP 安全架构、GitHub 开源共创及侵权下架联系说明。'
+  }
 ];
+
+function updateMetaTag(selector: string, content: string) {
+  const el = document.querySelector<HTMLMetaElement>(selector);
+  if (el) el.setAttribute('content', content);
+}
+
+function readInitialSearchParam(): string {
+  if (typeof window === 'undefined') return '';
+  return new URLSearchParams(window.location.search).get('q')?.trim() ?? '';
+}
 
 export function App() {
   const {
@@ -79,20 +151,29 @@ export function App() {
     clearProgress
   } = useLocalArchive();
 
+  const githubStats = useGithubStats();
   const [route, setRoute] = useState<RouteId>(parseHashRoute);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [modalSeedQuery, setModalSeedQuery] = useState<string>(readInitialSearchParam);
+  const [searchOpen, setSearchOpen] = useState<boolean>(() => Boolean(readInitialSearchParam()));
   const [focusTargetId, setFocusTargetId] = useState<string | undefined>(undefined);
   const [sectionSeedQuery, setSectionSeedQuery] = useState('');
 
   const t = useCallback((text: string) => formatScript(text, state.scriptMode), [state.scriptMode]);
 
   useEffect(() => {
-    const activeNav = NAV_ITEMS.find((n) => n.id === route);
-    const pageName = activeNav ? t(activeNav.label) : t('档案总览');
-    document.title =
+    const activeNav = NAV_ITEMS.find((n) => n.id === route) ?? NAV_ITEMS[0];
+    const pageName = t(activeNav.label);
+    const nextTitle =
       route === 'overview'
         ? `${t(SITE_META.title)} · ${t(SITE_META.subtitle)} | ${SITE_META.domain}`
         : `${pageName} · ${t(SITE_META.title)} | ${SITE_META.domain}`;
+    const nextDesc = t(activeNav.description);
+    document.title = nextTitle;
+    updateMetaTag('meta[name="description"]', nextDesc);
+    updateMetaTag('meta[property="og:title"]', nextTitle);
+    updateMetaTag('meta[property="og:description"]', nextDesc);
+    updateMetaTag('meta[name="twitter:title"]', nextTitle);
+    updateMetaTag('meta[name="twitter:description"]', nextDesc);
   }, [route, t]);
 
   useEffect(() => {
@@ -211,6 +292,20 @@ export function App() {
                 href={SITE_META.githubRepoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="star-pill-btn"
+                title={t(
+                  `前往 GitHub 仓库点亮 Star 支持本站（当前 ★ ${githubStats.stars} Stars / ${githubStats.forks} Forks）`
+                )}
+              >
+                <Star size={14} fill="currentColor" className="star-pill-icon" />
+                <span>Star</span>
+                <span className="star-pill-count font-mono">{githubStats.stars}</span>
+              </a>
+
+              <a
+                href={SITE_META.githubRepoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="search-trigger"
                 style={{ textDecoration: 'none' }}
                 title={t('在 GitHub 上公开贡献、反馈或联系')}
@@ -283,6 +378,7 @@ export function App() {
               onNavigate={navigate}
               onOpenSearch={() => setSearchOpen(true)}
               listenedCount={state.listenedIds.length}
+              githubStats={githubStats}
               t={t}
             />
           )}
@@ -386,7 +482,8 @@ export function App() {
                   rel="noopener noreferrer"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontWeight: 600 }}
                 >
-                  {t('GitHub 开源仓库（Fork / PR 贡献）')} <ExternalLink size={12} />
+                  {t(`GitHub 开源仓库（★ ${githubStats.stars} Stars · Fork / PR）`)}{' '}
+                  <ExternalLink size={12} />
                 </a>
                 <a
                   href={SITE_META.githubCorrectionUrl}
@@ -424,7 +521,11 @@ export function App() {
 
       <SearchModal
         open={searchOpen}
-        onClose={() => setSearchOpen(false)}
+        initialQuery={modalSeedQuery}
+        onClose={() => {
+          setSearchOpen(false);
+          setModalSeedQuery('');
+        }}
         onSelectHit={handleSelectSearchHit}
         t={t}
       />

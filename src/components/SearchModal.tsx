@@ -5,6 +5,7 @@ import { searchArchive, type SearchHit } from '../utils/searchEngine';
 
 interface SearchModalProps {
   open: boolean;
+  initialQuery?: string;
   onClose: () => void;
   onSelectHit: (hit: SearchHit) => void;
   t: (text: string) => string;
@@ -12,8 +13,8 @@ interface SearchModalProps {
 
 const QUICK_SUGGESTIONS = ['江南', '不为谁而作的歌', '愿与愁', 'Rise Without A Sound', '鸟巢', '金曲奖', '陈奕迅', '记得'];
 
-export function SearchModal({ open, onClose, onSelectHit, t }: SearchModalProps) {
-  const [query, setQuery] = useState('');
+export function SearchModal({ open, initialQuery = '', onClose, onSelectHit, t }: SearchModalProps) {
+  const [query, setQuery] = useState(initialQuery);
   const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -21,10 +22,13 @@ export function SearchModal({ open, onClose, onSelectHit, t }: SearchModalProps)
 
   useEffect(() => {
     if (open) {
+      if (initialQuery) {
+        setQuery(initialQuery);
+      }
       setActiveIdx(0);
       window.setTimeout(() => inputRef.current?.focus(), 20);
     }
-  }, [open]);
+  }, [open, initialQuery]);
 
   useEffect(() => {
     setActiveIdx(0);
