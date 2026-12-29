@@ -1,5 +1,12 @@
-import { Award, MapPin, Mic2, Sparkles } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { Award, MapPin, Mic2, Sparkles, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  CITY_COORDS,
+  getAllWorldTourStops,
+  getOtherConcertStops,
+  type MapFocusPresetId,
+  type NormalizedStopItem
+} from '../data/tourGeo';
 import {
   CONCERT_TOURS,
   GUEST_APPEARANCES,
@@ -7,38 +14,76 @@ import {
   TOUR_RECORDS
 } from '../data/tours';
 import { normalizeForSearch } from '../utils/textNormalize';
+import { TourWorldMap } from './TourWorldMap';
 
 interface ToursSectionProps {
   initialTourId?: string;
   initialQuery?: string;
+  initialFocusPreset?: MapFocusPresetId;
+  initialShowAllTours?: boolean;
+  navNonce?: number;
   t: (text: string) => string;
 }
 
 type TourTab = 'world-tours' | 'other-concerts' | 'guests' | 'records';
 
-export function ToursSection({ initialTourId, initialQuery = '', t }: ToursSectionProps) {
+function isKnownMapCity(name: string): boolean {
+  return name === '全球' || Boolean(CITY_COORDS[name]);
+}
+
+export function ToursSection({
+  initialTourId,
+  initialQuery = '',
+  initialFocusPreset = 'world',
+  initialShowAllTours = false,
+  navNonce = 0,
+  t
+}: ToursSectionProps) {
   const [tab, setTab] = useState<TourTab>('world-tours');
   const [selectedId, setSelectedId] = useState<string>(initialTourId ?? CONCERT_TOURS[0].id);
-  const [searchAllTours, setSearchAllTours] = useState(false);
-  const [query, setQuery] = useState(initialQuery);
+  const [searchAllTours, setSearchAllTours] = useState<boolean>(
+    () => initialShowAllTours || Boolean(!initialTourId && initialQuery)
+  );
+  const [selectedMapCity, setSelectedMapCity] = useState<string | null>(() =>
+    initialQuery && isKnownMapCity(initialQuery) ? initialQuery : null
+  );
+  const [query, setQuery] = useState<string>(() =>
+    initialQuery && isKnownMapCity(initialQuery) ? '' : initialQuery
+  );
+  const [includeOtherOnMap, setIncludeOtherOnMap] = useState(false);
   const [otherCat, setOtherCat] = useState<string>('all');
+  const tableAnchorRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    setQuery(initialQuery);
-  }, [initialQuery]);
-
-  useEffect(() => {
-    if (!initialTourId) return;
-    if (CONCERT_TOURS.some((tour) => tour.id === initialTourId)) {
+    if (initialTourId) {
+      if (CONCERT_TOURS.some((tour) => tour.id === initialTourId)) {
+        setTab('world-tours');
+        setSelectedId(initialTourId);
+        setSearchAllTours(false);
+        setIncludeOtherOnMap(false);
+      } else if (OTHER_CONCERTS.some((c) => c.id === initialTourId)) {
+        setTab('other-concerts');
+      } else if (GUEST_APPEARANCES.some((g) => g.id === initialTourId)) {
+        setTab('guests');
+      }
+    } else if (initialShowAllTours) {
       setTab('world-tours');
-      setSelectedId(initialTourId);
-      setSearchAllTours(false);
-    } else if (OTHER_CONCERTS.some((c) => c.id === initialTourId)) {
-      setTab('other-concerts');
-    } else if (GUEST_APPEARANCES.some((g) => g.id === initialTourId)) {
-      setTab('guests');
+      setSearchAllTours(true);
     }
-  }, [initialTourId]);
+
+    if (initialQuery) {
+      if (isKnownMapCity(initialQuery)) {
+        setSelectedMapCity(initialQuery);
+        setQuery('');
+      } else {
+        setSelectedMapCity(null);
+        setQuery(initialQuery);
+      }
+    } else {
+      setSelectedMapCity(null);
+      setQuery('');
+    }
+  }, [initialTourId, initialQuery, initialShowAllTours, navNonce]);
 
   const activeTour = useMemo(
     () => CONCERT_TOURS.find((tour) => tour.id === selectedId) ?? CONCERT_TOURS[0],
@@ -50,39 +95,41 @@ export function ToursSection({ initialTourId, initialQuery = '', t }: ToursSecti
     []
   );
 
-  const allStopsFlat = useMemo(
+  const allStopsFlat = useMemo<NormalizedStopItem[]>(() => getAllWorldTourStops(), []);
+  const otherConcertStopsFlat = useMemo<NormalizedStopItem[]>(() => getOtherConcertStops(), []);
+
+  const activeTourStopsFlat = useMemo<NormalizedStopItem[]>(
     () =>
-      CONCERT_TOURS.flatMap((tour) =>
-        tour.stops.map((stop) => ({
-          ...stop,
-          tourTitle: tour.title.replace('世界巡回演唱会', ''),
-          tourId: tour.id
-        }))
-      ),
-    []
+      activeTour.stops.map((stop, idx) => ({
+        id: `${activeTour.id}-${stop.showNo}-${stop.date}-${idx}`,
+        tourId: activeTour.id,
+        tourTitle: activeTour.title.replace('世界巡回演唱会', ''),
+        showNo: stop.showNo,
+        date: stop.date,
+        region: stop.region,
+        city: stop.city,
+        venue: stop.venue,
+        guest: stop.guest,
+        phase: stop.phase
+      })),
+    [activeTour]
   );
+
+  const mapStops = useMemo<NormalizedStopItem[]>(() => {
+    if (!searchAllTours) return activeTourStopsFlat;
+    return includeOtherOnMap ? [...allStopsFlat, ...otherConcertStopsFlat] : allStopsFlat;
+  }, [searchAllTours, activeTourStopsFlat, includeOtherOnMap, allStopsFlat, otherConcertStopsFlat]);
 
   const displayedStops = useMemo(() => {
     const q = normalizeForSearch(query);
-    if (searchAllTours) {
-      return allStopsFlat.filter((stop) =>
-        !q
-          ? true
-          : normalizeForSearch(
-              `${stop.tourTitle} ${stop.date} ${stop.region} ${stop.city} ${stop.venue} ${stop.guest ?? ''} ${stop.phase ?? ''}`
-            ).includes(q)
-      );
-    }
-    return activeTour.stops
-      .filter((stop) =>
-        !q
-          ? true
-          : normalizeForSearch(
-              `${stop.date} ${stop.region} ${stop.city} ${stop.venue} ${stop.guest ?? ''} ${stop.phase ?? ''}`
-            ).includes(q)
-      )
-      .map((s) => ({ ...s, tourTitle: activeTour.title.replace('世界巡回演唱会', ''), tourId: activeTour.id }));
-  }, [searchAllTours, allStopsFlat, activeTour, query]);
+    return mapStops.filter((stop) => {
+      if (selectedMapCity && stop.city !== selectedMapCity) return false;
+      if (!q) return true;
+      return normalizeForSearch(
+        `${stop.tourTitle} ${stop.date} ${stop.region} ${stop.city} ${stop.venue} ${stop.guest ?? ''} ${stop.phase ?? ''} ${stop.note ?? ''}`
+      ).includes(q);
+    });
+  }, [mapStops, selectedMapCity, query]);
 
   const filteredOtherConcerts = useMemo(() => {
     const q = normalizeForSearch(query);
@@ -163,7 +210,10 @@ export function ToursSection({ initialTourId, initialQuery = '', t }: ToursSecti
               <button
                 type="button"
                 className={`pill${searchAllTours ? ' active' : ''}`}
-                onClick={() => setSearchAllTours(true)}
+                onClick={() => {
+                  setSearchAllTours(true);
+                  setSelectedMapCity(null);
+                }}
               >
                 {t(`跨全部巡演检索 (${totalShowsAll}场)`)}
               </button>
@@ -174,7 +224,9 @@ export function ToursSection({ initialTourId, initialQuery = '', t }: ToursSecti
                   className={`pill${!searchAllTours && tour.id === activeTour.id ? ' active' : ''}`}
                   onClick={() => {
                     setSearchAllTours(false);
+                    setIncludeOtherOnMap(false);
                     setSelectedId(tour.id);
+                    setSelectedMapCity(null);
                     setQuery('');
                   }}
                 >
@@ -185,7 +237,30 @@ export function ToursSection({ initialTourId, initialQuery = '', t }: ToursSecti
             </div>
           </div>
 
-          <section className="panel">
+          <TourWorldMap
+            stops={mapStops}
+            isSingleTour={!searchAllTours}
+            scopeTitle={
+              searchAllTours
+                ? includeOtherOnMap
+                  ? `全生涯巡演与专场/音乐节全球地图（2006—2026 · ${mapStops.length} 场）`
+                  : `六轮世界巡回演唱会全球地图（2006—2025 · ${totalShowsAll} 场）`
+                : `${activeTour.title} · 巡演路线图`
+            }
+            selectedCity={selectedMapCity}
+            onSelectCity={setSelectedMapCity}
+            initialFocusPreset={initialFocusPreset}
+            includeOtherConcerts={searchAllTours ? includeOtherOnMap : false}
+            onToggleIncludeOther={
+              searchAllTours ? () => setIncludeOtherOnMap((prev) => !prev) : undefined
+            }
+            onJumpToTable={() =>
+              tableAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+            t={t}
+          />
+
+          <section className="panel" style={{ marginTop: '1.15rem' }}>
             {!searchAllTours ? (
               <>
                 <div
@@ -252,19 +327,35 @@ export function ToursSection({ initialTourId, initialQuery = '', t }: ToursSecti
             )}
 
             <div
+              ref={tableAnchorRef}
               style={{
                 display: 'flex',
                 flexWrap: 'wrap',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: '0.6rem',
-                marginBottom: '0.75rem'
+                marginBottom: '0.75rem',
+                scrollMarginTop: '5.5rem'
               }}
             >
-              <h3 style={{ margin: 0, fontSize: '0.98rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <MapPin size={16} style={{ color: 'var(--accent)' }} />
-                {t(`逐场场次明细（当前显示 ${displayedStops.length} 场）`)}
-              </h3>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
+                <h3 style={{ margin: 0, fontSize: '0.98rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <MapPin size={16} style={{ color: 'var(--accent)' }} />
+                  {t(`逐场场次明细（当前显示 ${displayedStops.length} 场）`)}
+                </h3>
+                {selectedMapCity && (
+                  <button
+                    type="button"
+                    className="pill active pill-compact"
+                    onClick={() => setSelectedMapCity(null)}
+                    title={t('点击清除地图城市筛选')}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem' }}
+                  >
+                    <span>{t(`地图已选：${selectedMapCity}`)}</span>
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
               <input
                 type="search"
                 className="input-box"
@@ -309,6 +400,11 @@ export function ToursSection({ initialTourId, initialQuery = '', t }: ToursSecti
                         {stop.phase && !searchAllTours && (
                           <div style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', marginTop: '0.1rem' }}>
                             {t(stop.phase)}
+                          </div>
+                        )}
+                        {stop.note && (
+                          <div style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', marginTop: '0.1rem' }}>
+                            {t(stop.note)}
                           </div>
                         )}
                       </td>

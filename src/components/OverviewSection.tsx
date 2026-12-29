@@ -23,14 +23,17 @@ import {
 } from '../data/singles';
 import { SONGWRITING_CREDITS, TOTAL_CAREER_CREATIONS } from '../data/songwriting';
 import { CONCERT_TOURS, GUEST_APPEARANCES, OTHER_CONCERTS } from '../data/tours';
+import type { MapFocusPresetId } from '../data/tourGeo';
 import type { LiveGithubStats } from '../hooks/useGithubStats';
 import type { RouteId } from '../types/archive';
 import { CareerCharts } from './CareerCharts';
+import { HomeTourMap } from './HomeTourMap';
 import { SupportStarBanner } from './SupportStarBanner';
 import { buildUnifiedTracks } from './TracksSection';
 
 interface OverviewSectionProps {
   onNavigate: (route: RouteId, targetId?: string) => void;
+  onOpenTourMap: (opts?: { city?: string; focusPreset?: MapFocusPresetId }) => void;
   onOpenSearch: () => void;
   listenedCount: number;
   githubStats: LiveGithubStats;
@@ -39,6 +42,7 @@ interface OverviewSectionProps {
 
 export function OverviewSection({
   onNavigate,
+  onOpenTourMap,
   onOpenSearch,
   listenedCount,
   githubStats,
@@ -130,6 +134,13 @@ export function OverviewSection({
           <div className="metric-sub">{t(`全生涯创作 ${TOTAL_CAREER_CREATIONS} 首 · 本地已听 ${listenedCount} 首`)}</div>
         </div>
       </section>
+
+      <HomeTourMap
+        onSelectCity={(city) => onOpenTourMap({ city })}
+        onSelectRegion={(focusPreset) => onOpenTourMap({ focusPreset })}
+        onOpenFullMap={() => onOpenTourMap({ focusPreset: 'world' })}
+        t={t}
+      />
 
       <CareerCharts t={t} />
 
