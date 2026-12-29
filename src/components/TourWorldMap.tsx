@@ -313,6 +313,33 @@ export function TourWorldMap({
     onSelectCity(selectedCity === city ? null : city);
   };
 
+  /** 将指针客户端坐标转为当前 SVG 视口坐标，在重叠城市群中优先命中距离光标最近的真实城市节点 */
+  const resolveNearestCityAtPointer = useCallback(
+    (clientX: number, clientY: number, fallbackCity: string): string => {
+      if (clientX === 0 && clientY === 0) return fallbackCity;
+      const svg = svgRef.current;
+      if (!svg) return fallbackCity;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return fallbackCity;
+      const vb = viewBoxRef.current;
+      const svgX = vb.x + ((clientX - rect.left) / rect.width) * vb.w;
+      const svgY = vb.y + ((clientY - rect.top) / rect.height) * vb.h;
+      const z = MAP_VIEW_WIDTH / vb.w;
+      const maxHitDist = 11 * Math.pow(1 / z, 0.72);
+      let bestCity = fallbackCity;
+      let bestDist = Infinity;
+      for (const c of geo.cities) {
+        const d = Math.hypot(c.x - svgX, c.y - svgY);
+        if (d <= maxHitDist && d < bestDist - 0.05) {
+          bestDist = d;
+          bestCity = c.city;
+        }
+      }
+      return bestCity;
+    },
+    [geo.cities]
+  );
+
   const cityByName = useMemo(() => {
     const m = new Map<string, CityMapNode>();
     for (const c of geo.cities) m.set(c.city, c);
@@ -325,6 +352,22 @@ export function TourWorldMap({
   const focusCityName = hoveredCity ?? selectedCity ?? activePlaybackStop?.city ?? null;
   const selectedNode = selectedCity ? cityByName.get(selectedCity) ?? null : null;
   const hoveredNode = hoveredCity ? cityByName.get(hoveredCity) ?? null : null;
+
+  /** 同区邻近城市消歧列表：当多个城市地理坐标高度紧邻（如台北/桃园/新北、香港/深圳/澳门/珠海、西安/咸阳），在档案卡内提供一键切换 */
+  const nearbyCities = useMemo(() => {
+    if (!selectedNode) return [];
+    return geo.cities
+      .filter(
+        (c) =>
+          c.city !== selectedNode.city &&
+          Math.hypot(c.x - selectedNode.x, c.y - selectedNode.y) <= 6.5
+      )
+      .sort(
+        (a, b) =>
+          Math.hypot(a.x - selectedNode.x, a.y - selectedNode.y) -
+          Math.hypot(b.x - selectedNode.x, b.y - selectedNode.y)
+      );
+  }, [geo.cities, selectedNode]);
 
   const zoomLevel = MAP_VIEW_WIDTH / viewBox.w;
   const invScale = Math.pow(1 / zoomLevel, 0.72);
@@ -637,7 +680,7 @@ export function TourWorldMap({
 
               const baseR = Math.min(8.4, 2.7 + Math.sqrt(node.showsCount) * 1.28);
               const r = baseR * invScale * (isSelected || isHovered || isPlayCurrent ? 1.28 : 1);
-              const hitR = Math.max(8 * invScale, r * 2.1);
+              const hitR = Math.max(4.5 * invScale, r * 1.25);
 
               const showPulse =
                 isSelected ||
@@ -663,13 +706,19 @@ export function TourWorldMap({
                   role="button"
                   tabIndex={0}
                   aria-label={t(`${node.city}（${node.region}），共 ${node.showsCount} 场演出`)}
-                  onMouseEnter={() => setHoveredCity(node.city)}
-                  onMouseLeave={() => setHoveredCity((prev) => (prev === node.city ? null : prev))}
+                  onMouseEnter={(e) =>
+                    setHoveredCity(resolveNearestCityAtPointer(e.clientX, e.clientY, node.city))
+                  }
+                  onMouseMove={(e) =>
+                    setHoveredCity(resolveNearestCityAtPointer(e.clientX, e.clientY, node.city))
+                  }
+                  onMouseLeave={() => setHoveredCity(null)}
                   onFocus={() => setHoveredCity(node.city)}
                   onBlur={() => setHoveredCity((prev) => (prev === node.city ? null : prev))}
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleCityClick(node.city);
+                    const picked = resolveNearestCityAtPointer(e.clientX, e.clientY, node.city);
+                    handleCityClick(picked);
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -906,6 +955,26 @@ export function TourWorldMap({
               </button>
             </div>
           </div>
+
+          {nearbyCities.length > 0 && (
+            <div className="map-nearby-bar">
+              <span className="map-nearby-label">{t('邻近城市切换：')}</span>
+              {nearbyCities.map((nb) => (
+                <button
+                  key={nb.city}
+                  type="button"
+                  className="map-hot-chip"
+                  onClick={() => handleCityClick(nb.city)}
+                >
+                  <span>{t(nb.city)}</span>
+                  <span className="font-mono">
+                    {nb.showsCount}
+                    {t('场')}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="map-drawer-grid">
             <div>

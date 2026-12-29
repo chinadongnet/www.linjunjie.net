@@ -1,5 +1,5 @@
 import { ArrowRight, Compass, Globe } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   aggregateTourStopsGeo,
   type CityMapNode,
@@ -75,6 +75,7 @@ export function HomeTourMap({
 }: HomeTourMapProps) {
   const [hoveredCity, setHoveredCity] = useState<string | null>(null);
   const [hoveredRegion, setHoveredRegion] = useState<MacroRegionId | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
 
   const { geo, totalShows } = useMemo(() => {
     const allStops = getAllWorldTourStops();
@@ -83,6 +84,30 @@ export function HomeTourMap({
       totalShows: allStops.length
     };
   }, []);
+
+  /** 重叠密集区域（如台北/桃园、香港/深圳）根据光标实际 SVG 坐标命中距离最近的真实城市 */
+  const resolveNearestCity = useCallback(
+    (clientX: number, clientY: number, fallbackCity: string): string => {
+      if (clientX === 0 && clientY === 0) return fallbackCity;
+      const svg = svgRef.current;
+      if (!svg) return fallbackCity;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return fallbackCity;
+      const svgX = ((clientX - rect.left) / rect.width) * MAP_VIEW_WIDTH;
+      const svgY = ((clientY - rect.top) / rect.height) * MAP_VIEW_HEIGHT;
+      let bestCity = fallbackCity;
+      let bestDist = Infinity;
+      for (const c of geo.cities) {
+        const d = Math.hypot(c.x - svgX, c.y - svgY);
+        if (d <= 12 && d < bestDist - 0.05) {
+          bestDist = d;
+          bestCity = c.city;
+        }
+      }
+      return bestCity;
+    },
+    [geo.cities]
+  );
 
   const hoveredNode = useMemo(
     () => (hoveredCity ? geo.cities.find((c) => c.city === hoveredCity) ?? null : null),
@@ -171,6 +196,7 @@ export function HomeTourMap({
 
       <div className="tour-map-stage home-map-stage">
         <svg
+          ref={svgRef}
           viewBox={`0 0 ${MAP_VIEW_WIDTH} ${MAP_VIEW_HEIGHT}`}
           className="tour-map-svg"
           role="img"
@@ -255,7 +281,7 @@ export function HomeTourMap({
                 ? Math.min(7.2, 3.3 + Math.sqrt(node.showsCount) * 0.95)
                 : Math.min(4.6, 2.1 + Math.sqrt(node.showsCount) * 0.65);
               const r = isHovered ? baseR * 1.38 : baseR;
-              const hitR = isHub ? Math.max(9.5, r * 2.2) : Math.max(6.5, r * 2);
+              const hitR = Math.max(4.5, r * 1.25);
               const fillColor = node.showsCount >= 6 || isHovered ? 'var(--accent)' : 'var(--gold)';
               const showPulse =
                 isHovered || (hoveredRegion === null && hoveredCity === null && HOME_PULSE_HUBS.has(node.city));
@@ -271,11 +297,16 @@ export function HomeTourMap({
                   role="button"
                   tabIndex={0}
                   aria-label={t(`点击查看 ${node.city}（${node.region}）${node.showsCount} 场巡演明细`)}
-                  onMouseEnter={() => setHoveredCity(node.city)}
-                  onMouseLeave={() => setHoveredCity((prev) => (prev === node.city ? null : prev))}
+                  onMouseEnter={(e) =>
+                    setHoveredCity(resolveNearestCity(e.clientX, e.clientY, node.city))
+                  }
+                  onMouseMove={(e) =>
+                    setHoveredCity(resolveNearestCity(e.clientX, e.clientY, node.city))
+                  }
+                  onMouseLeave={() => setHoveredCity(null)}
                   onFocus={() => setHoveredCity(node.city)}
                   onBlur={() => setHoveredCity((prev) => (prev === node.city ? null : prev))}
-                  onClick={() => onSelectCity(node.city)}
+                  onClick={(e) => onSelectCity(resolveNearestCity(e.clientX, e.clientY, node.city))}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();

@@ -183,6 +183,7 @@ export interface NormalizedStopItem {
   venue: string;
   guest?: string;
   phase?: string;
+  note?: string;
   isOtherConcert?: boolean;
 }
 
@@ -451,6 +452,17 @@ export function getAllWorldTourStops(): NormalizedStopItem[] {
   );
 }
 
+function extractExplicitGuestFromNote(note?: string): string | undefined {
+  if (!note) return undefined;
+  const parts = note.split('/').map((s) => s.trim());
+  const guests: string[] = [];
+  for (const part of parts) {
+    const m = part.match(/^嘉宾[：:]\s*(.+)$/);
+    if (m && m[1]) guests.push(m[1].trim());
+  }
+  return guests.length > 0 ? guests.join('、') : undefined;
+}
+
 /** 构造全部 39 场专场与音乐节的扁平标准场次（供巡演地图可选叠加展示） */
 export function getOtherConcertStops(): NormalizedStopItem[] {
   return OTHER_CONCERTS.map((oc, idx) => ({
@@ -462,7 +474,8 @@ export function getOtherConcertStops(): NormalizedStopItem[] {
     region: oc.region,
     city: oc.city,
     venue: oc.venue,
-    guest: oc.note,
+    guest: extractExplicitGuestFromNote(oc.note),
+    note: oc.note,
     isOtherConcert: true
   }));
 }

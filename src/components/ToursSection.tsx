@@ -126,7 +126,7 @@ export function ToursSection({
       if (selectedMapCity && stop.city !== selectedMapCity) return false;
       if (!q) return true;
       return normalizeForSearch(
-        `${stop.tourTitle} ${stop.date} ${stop.region} ${stop.city} ${stop.venue} ${stop.guest ?? ''} ${stop.phase ?? ''}`
+        `${stop.tourTitle} ${stop.date} ${stop.region} ${stop.city} ${stop.venue} ${stop.guest ?? ''} ${stop.phase ?? ''} ${stop.note ?? ''}`
       ).includes(q);
     });
   }, [mapStops, selectedMapCity, query]);
@@ -400,6 +400,11 @@ export function ToursSection({
                         {stop.phase && !searchAllTours && (
                           <div style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', marginTop: '0.1rem' }}>
                             {t(stop.phase)}
+                          </div>
+                        )}
+                        {stop.note && (
+                          <div style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', marginTop: '0.1rem' }}>
+                            {t(stop.note)}
                           </div>
                         )}
                       </td>
