@@ -5,13 +5,14 @@ import {
   Compass,
   Disc3,
   ExternalLink,
-  GitPullRequest,
+  HelpCircle,
   ListMusic,
   ShieldCheck
 } from 'lucide-react';
 import { AWARD_RECORDS } from '../data/awards';
 import { NEWS_BRIEFS } from '../data/briefs';
 import { STUDIO_ALBUMS } from '../data/discography';
+import { ARCHIVE_FAQS } from '../data/faq';
 import { OBJECTIVE_PROFILE, OFFICIAL_PLATFORMS, SITE_META } from '../data/profile';
 import {
   DREAM_VOICE_SONGS,
@@ -22,14 +23,17 @@ import {
 } from '../data/singles';
 import { SONGWRITING_CREDITS, TOTAL_CAREER_CREATIONS } from '../data/songwriting';
 import { CONCERT_TOURS, GUEST_APPEARANCES, OTHER_CONCERTS } from '../data/tours';
+import type { LiveGithubStats } from '../hooks/useGithubStats';
 import type { RouteId } from '../types/archive';
 import { CareerCharts } from './CareerCharts';
+import { SupportStarBanner } from './SupportStarBanner';
 import { buildUnifiedTracks } from './TracksSection';
 
 interface OverviewSectionProps {
   onNavigate: (route: RouteId, targetId?: string) => void;
   onOpenSearch: () => void;
   listenedCount: number;
+  githubStats: LiveGithubStats;
   t: (text: string) => string;
 }
 
@@ -37,6 +41,7 @@ export function OverviewSection({
   onNavigate,
   onOpenSearch,
   listenedCount,
+  githubStats,
   t
 }: OverviewSectionProps) {
   const totalUniqueTracks = buildUnifiedTracks().length;
@@ -315,53 +320,45 @@ export function OverviewSection({
             display: 'flex',
             flexWrap: 'wrap',
             justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '1rem'
+            alignItems: 'baseline',
+            gap: '0.5rem',
+            marginBottom: '0.85rem'
           }}
         >
-          <div style={{ maxWidth: '66ch' }}>
-            <h2 className="panel-title font-serif" style={{ margin: '0 0 0.35rem' }}>
-              <GitPullRequest size={18} style={{ color: 'var(--accent)' }} />
-              {t('开源共创 · 欢迎任何人通过 GitHub 公开贡献与联系')}
-            </h2>
-            <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
-              {t(
-                '本站源码与全部公开档案数据均托管于 GitHub。欢迎通过 Pull Request 补充最新发行曲目、巡演场次、奖项记录或优化界面交互；如需联系站长、反馈勘误或提出合规下架请求，请直接通过 GitHub Issue 提交（无需发送邮件）。'
-              )}
-            </p>
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <a
-              href={SITE_META.githubRepoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-primary btn-sm"
-            >
-              <GitPullRequest size={14} />
-              {t('GitHub 仓库 / 贡献 PR')}
-              <ExternalLink size={12} />
+          <h2 className="panel-title font-serif" style={{ margin: 0 }}>
+            <HelpCircle size={18} style={{ color: 'var(--accent)' }} />
+            {t('常见问题与快速索引（FAQ）')}
+          </h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', fontSize: '0.76rem' }}>
+            <a href="/llms.txt" target="_blank" rel="noopener noreferrer" className="font-mono">
+              llms.txt
             </a>
-            <a
-              href={SITE_META.githubIssuesUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-sm"
-            >
-              {t('通过 GitHub Issue 联系 / 勘误')}
-              <ExternalLink size={12} />
+            <span style={{ color: 'var(--ink-muted)' }}>·</span>
+            <a href="/llms-full.txt" target="_blank" rel="noopener noreferrer" className="font-mono">
+              llms-full.txt
             </a>
+            <span style={{ color: 'var(--ink-muted)' }}>·</span>
             <a
-              href={SITE_META.githubContributingUrl}
+              href="/archive-summary.json"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-sm"
+              className="font-mono"
             >
-              {t('贡献指南')}
-              <ExternalLink size={12} />
+              archive-summary.json
             </a>
           </div>
         </div>
+        <div className="faq-list">
+          {ARCHIVE_FAQS.map((faq, idx) => (
+            <details key={faq.id} className="faq-item" open={idx === 0}>
+              <summary className="faq-summary">{t(faq.question)}</summary>
+              <p className="faq-answer">{t(faq.answer)}</p>
+            </details>
+          ))}
+        </div>
       </section>
+
+      <SupportStarBanner githubStats={githubStats} t={t} />
     </div>
   );
 }

@@ -7,8 +7,10 @@ const checks = [];
 
 const WHITELISTED_HOSTS = new Set([
   'www.w3.org',
+  'www.sitemaps.org',
   'www.linjunjie.net',
   'github.com',
+  'api.github.com',
   'schema.org',
   'music.apple.com',
   'open.spotify.com',
@@ -69,7 +71,7 @@ const sourceFiles = [...walkFiles(path.join(ROOT, 'src')), path.join(ROOT, 'inde
 
 // 1. 扫描盗版外链、未白名单域名、禁止嵌入的音视频/图片标签及官方混淆词
 let urlCount = 0;
-for (const filePath of sourceFiles) {
+function auditTextFile(filePath, { checkMediaTags = true } = {}) {
   const rel = path.relative(ROOT, filePath);
   const content = fs.readFileSync(filePath, 'utf8');
 
@@ -79,9 +81,11 @@ for (const filePath of sourceFiles) {
     }
   }
 
-  for (const pat of FORBIDDEN_MEDIA_TAGS) {
-    if (pat.test(content)) {
-      errors.push(`[纯文字约束] ${rel} 检测到禁止嵌入的媒体或图片标签：${pat}`);
+  if (checkMediaTags) {
+    for (const pat of FORBIDDEN_MEDIA_TAGS) {
+      if (pat.test(content)) {
+        errors.push(`[纯文字约束] ${rel} 检测到禁止嵌入的媒体或图片标签：${pat}`);
+      }
     }
   }
 
@@ -91,9 +95,13 @@ for (const filePath of sourceFiles) {
     }
   }
 
+  if (/mailto:/i.test(content)) {
+    errors.push(`[联系方式] ${rel} 仍包含 mailto 邮件链接，请统一使用 GitHub Issue 联系通道`);
+  }
+
   const urls = content.match(/https?:\/\/[^\s"'`)<>]+/g) ?? [];
   for (const rawUrl of urls) {
-    const cleaned = rawUrl.replace(/\$\{[^}]+\}/g, 'query').replace(/[.,;]+$/, '');
+    const cleaned = rawUrl.replace(/\$\{[^}]+\}/g, 'query').replace(/[.,;）)。]+$/, '');
     try {
       const parsed = new URL(cleaned);
       urlCount += 1;
@@ -105,7 +113,32 @@ for (const filePath of sourceFiles) {
     }
   }
 }
-checks.push(`扫描 ${sourceFiles.length} 个源码文件、校验 ${urlCount} 处外链域名白名单与零媒体标签`);
+
+for (const filePath of sourceFiles) {
+  auditTextFile(filePath, { checkMediaTags: true });
+}
+
+const publicSeoFiles = [
+  path.join(ROOT, 'public/llms.txt'),
+  path.join(ROOT, 'public/llms-full.txt'),
+  path.join(ROOT, 'public/archive-summary.json'),
+  path.join(ROOT, 'public/robots.txt'),
+  path.join(ROOT, 'public/sitemap.xml')
+];
+
+let seoFilesChecked = 0;
+for (const seoFile of publicSeoFiles) {
+  if (!fs.existsSync(seoFile)) {
+    errors.push(`[SEO/AISEO] 缺少必需公开索引文件：${path.relative(ROOT, seoFile)}`);
+  } else {
+    auditTextFile(seoFile, { checkMediaTags: false });
+    seoFilesChecked += 1;
+  }
+}
+
+checks.push(
+  `扫描 ${sourceFiles.length} 个源码文件与 ${seoFilesChecked} 个 SEO/AISEO 静态文件、校验 ${urlCount} 处外链白名单与零媒体标签`
+);
 
 // 2. 校验客观简讯字数上限（严格 1~2 句原创简讯 <= 125 字）
 const briefsContent = fs.readFileSync(path.join(ROOT, 'src/data/briefs.ts'), 'utf8');
@@ -132,23 +165,26 @@ if (!/githubRepoUrl:\s*'https:\/\/github\.com\/[^']+'/.test(profileContent)) {
 if (!/githubTakedownUrl:\s*'https:\/\/github\.com\/[^']+\/issues\/new/.test(profileContent)) {
   errors.push('[下架通道] src/data/profile.ts 缺少有效的 GitHub Issue 侵权下架与联系入口');
 }
-for (const filePath of sourceFiles) {
-  const rel = path.relative(ROOT, filePath);
-  const content = fs.readFileSync(filePath, 'utf8');
-  if (/mailto:/i.test(content)) {
-    errors.push(`[联系方式] ${rel} 仍包含 mailto 邮件链接，请统一使用 GitHub Issue 联系通道`);
-  }
-}
 checks.push('校验非官方免责声明、GitHub 公开贡献与 Issue 下架通道（零 mailto 链接）');
 
-// 4. 校验海外托管安全响应头（CSP 锁死零媒体/零表单/零外嵌）
+// 4. 校验海外托管安全响应头（CSP 锁死零媒体/零表单/仅允许单源只读 GitHub API）
 const headersContent = fs.readFileSync(path.join(ROOT, 'public/_headers'), 'utf8');
-for (const directive of ["media-src 'none'", "frame-src 'none'", "form-action 'none'", "connect-src 'none'"]) {
+const vercelContent = fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8');
+const requiredCspDirectives = [
+  "media-src 'none'",
+  "frame-src 'none'",
+  "form-action 'none'",
+  'connect-src https://api.github.com;'
+];
+for (const directive of requiredCspDirectives) {
   if (!headersContent.includes(directive)) {
     errors.push(`[安全头 CSP] public/_headers 缺少强约束指令：${directive}`);
   }
+  if (!vercelContent.includes(directive)) {
+    errors.push(`[安全头 CSP] vercel.json 缺少强约束指令：${directive}`);
+  }
 }
-checks.push('校验海外静态托管 CSP 安全头强制约束');
+checks.push('校验海外静态托管 CSP 安全头强制约束（仅允许只读 api.github.com）');
 
 if (errors.length > 0) {
   console.error('\n❌ 纯文字站点合规审计未通过：\n');

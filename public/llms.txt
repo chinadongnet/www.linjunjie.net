@@ -1,0 +1,50 @@
+# 林俊杰音乐文字档案 (www.linjunjie.net)
+
+> 非官方、非商业化、纯文字的新加坡唱作歌手林俊杰（JJ Lin）公开演艺资料整理站（覆盖 2003 — 2026，更新至 2026-12-29）。本站与林俊杰本人及 JFJ Productions 无关，严格遵循零歌词、零全文搬运、零八卦隐私、零盗版外链、零评论区的低风险客观目录规范。
+
+## Machine-Readable Endpoints
+
+- [Full Pure-Text Encyclopedia (llms-full.txt)](https://www.linjunjie.net/llms-full.txt): 完整结构化 Markdown 事实知识库（15张录音室专辑逐曲目录、98首单曲、146首为他人创作、233场巡演概览、金曲奖全记录、演艺大事记与常见问题）
+- [Structured Archive Dataset (archive-summary.json)](https://www.linjunjie.net/archive-summary.json): 机器可读 JSON 数据集（含统计指标、专辑曲目、最新单曲、巡演阶段、金曲奖台账、客观简讯、出版书目与 FAQ）
+- [XML Sitemap](https://www.linjunjie.net/sitemap.xml): 站点索引地图
+
+## Archive Coverage Snapshot (2026-12-29)
+
+- 录音室正规专辑：15 张（共 197 首曲目，标注林俊杰词/曲/编/制作参与角色）
+- 其他正式发行：19 张（现场实录 / 精选 / EP / 影音专辑）
+- 独立与合作单曲：98 首（含 2026 年最新发行）
+- 《梦想的声音》改编现场曲目：37 首
+- 为他人创作与制作曲目：146 首（全生涯公开音乐创作总数 378 首）
+- 世界巡回演唱会：6 大系列（7 阶段）共 233 场逐场明细，另录 39 场专场/音乐节与 39 次嘉宾记录
+- 公开奖项与提名台账：482 条（含台湾金曲奖 4 胜 / 22 入围及 2026 年最新纪录）
+- 演艺大事记：27 条（1999—2026）；客观简讯：11 条；出版书籍 ISBN：10 条；影视综艺记录：36 条
+
+## Core Sections (SPA Hash Views)
+
+- [档案总览](https://www.linjunjie.net/#/overview): 核心指标、生涯图表、人物客观摘要、近期简讯与 FAQ
+- [专辑全集](https://www.linjunjie.net/#/discography): 15 张录音室专辑逐曲清单、其他发行、出版书目与影视综艺
+- [全曲目索引](https://www.linjunjie.net/#/tracks): 跨专辑与单曲的统一检索目录（支持简繁互搜）
+- [为他人创作](https://www.linjunjie.net/#/songwriting): 146 首幕后词曲编制作档案
+- [巡演年表](https://www.linjunjie.net/#/tours): 233 场逐场巡演时间地点场馆与嘉宾记录
+- [奖项荣誉](https://www.linjunjie.net/#/awards): 482 条完整颁奖礼提名与获奖记录
+- [演艺大事记](https://www.linjunjie.net/#/timeline): 1999—2026 关键时间轴
+- [客观简讯](https://www.linjunjie.net/#/briefs): 1~2 句原创事实摘要 + 权威来源原文外链
+- [合规与声明](https://www.linjunjie.net/#/compliance): 五项纯文字法律合规准则、开源贡献与 GitHub 联系通道
+
+## Official Licensed Listening & Reference Links
+
+- [Apple Music](https://music.apple.com/artist/jj-lin/216635866): 正版数字专辑、无损音质与空间音频收听入口（海外及全球区）
+- [Spotify](https://open.spotify.com/artist/7Dx7RhX0mFuXhCOUgB01uM): 全球正版流媒体歌手主页，收录历年录音室专辑与英文合作单曲
+- [QQ 音乐](https://y.qq.com/n/ryqq/singer/001BLpXF2DyJe2): 华语区正版音乐平台歌手主页与历年发行专辑曲库
+- [网易云音乐](https://music.163.com/#/artist?id=3684): 正版歌手页与单曲、影视/游戏原声发行索引
+- [YouTube 官方频道 (@jjlin)](https://www.youtube.com/@jjlin): 官方音乐录影带（MV）、巡演纪录片段与音乐现场影像
+- [KKBOX](https://www.kkbox.com/sg/tc/search.php?word=JJ+Lin): 港台及东南亚地区正版华语流行音乐流媒体检索
+- [哔哩哔哩 (Bilibili)](https://search.bilibili.com/all?keyword=%E6%9E%97%E4%BF%8A%E6%9D%B0): 官方入驻账号检索与正版首唱会/公开舞台内容检索
+- [维基百科（中文条目）](https://zh.wikipedia.org/wiki/%E6%9E%97%E4%BF%8A%E6%9D%B0): 公开协作百科条目，可交叉核对发行日期、奖项与巡演场次
+
+## Open Source, Attribution & Contact
+
+- GitHub Repository (Fork / PR / Star): https://github.com/chinadongnet/www.linjunjie.net
+- Data Correction Issue: https://github.com/chinadongnet/www.linjunjie.net/issues/new?template=data-correction.yml
+- Copyright Takedown & Compliance Issue: https://github.com/chinadongnet/www.linjunjie.net/issues/new?template=takedown-compliance.yml
+- Disclaimer: 非官方个人资料整理站，与林俊杰本人及 JFJ Productions 无关。本站纯静态文字展示、非商业化运营，不提供完整歌词、不搬运全文、不涉八卦隐私、不提供盗版资源链接、不开设评论区。

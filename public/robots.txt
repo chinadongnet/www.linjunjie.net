@@ -1,4 +1,40 @@
+# www.linjunjie.net - Unofficial Pure-Text JJ Lin Music Archive (2003-2026)
+# Non-commercial factual catalog: zero lyrics, zero ads, zero UGC comments.
+
 User-agent: *
 Allow: /
 
+# Search engines and AI retrieval crawlers are welcome to index public facts and llms.txt
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
 Sitemap: https://www.linjunjie.net/sitemap.xml
+# LLMs.txt: https://www.linjunjie.net/llms.txt
+# Full LLMs Text: https://www.linjunjie.net/llms-full.txt
