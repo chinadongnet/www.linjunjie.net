@@ -30,6 +30,7 @@ import { TimelineSection } from './components/TimelineSection';
 import { ToursSection } from './components/ToursSection';
 import { TracksSection } from './components/TracksSection';
 import { SITE_META } from './data/profile';
+import { CITY_COORDS, MACRO_REGIONS, type MapFocusPresetId } from './data/tourGeo';
 import { useGithubStats } from './hooks/useGithubStats';
 import { useLocalArchive } from './hooks/useLocalArchive';
 import type { FontScale, RouteId, ThemeMode } from './types/archive';
@@ -157,6 +158,9 @@ export function App() {
   const [searchOpen, setSearchOpen] = useState<boolean>(() => Boolean(readInitialSearchParam()));
   const [focusTargetId, setFocusTargetId] = useState<string | undefined>(undefined);
   const [sectionSeedQuery, setSectionSeedQuery] = useState('');
+  const [tourMapPreset, setTourMapPreset] = useState<MapFocusPresetId>('world');
+  const [tourShowAllSeed, setTourShowAllSeed] = useState(false);
+  const [tourNavNonce, setTourNavNonce] = useState(0);
 
   const t = useCallback((text: string) => formatScript(text, state.scriptMode), [state.scriptMode]);
 
@@ -197,12 +201,42 @@ export function App() {
     setRoute(nextRoute);
     setFocusTargetId(targetId);
     setSectionSeedQuery(seedQuery);
+    if (nextRoute === 'tours') {
+      setTourMapPreset('world');
+      setTourShowAllSeed(Boolean(!targetId && seedQuery));
+      setTourNavNonce((n) => n + 1);
+    }
     const targetHash = `#/${nextRoute}`;
     if (window.location.hash !== targetHash) {
       window.location.hash = targetHash;
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  const handleOpenTourMap = useCallback(
+    (opts?: { city?: string; focusPreset?: MapFocusPresetId }) => {
+      const city = opts?.city ?? '';
+      let preset: MapFocusPresetId = opts?.focusPreset ?? 'world';
+      if (city && !opts?.focusPreset) {
+        const meta = CITY_COORDS[city];
+        if (meta) {
+          const macro = MACRO_REGIONS.find((m) => m.id === meta.macroRegion);
+          if (macro) preset = macro.focusPreset;
+        }
+      }
+      setRoute('tours');
+      setFocusTargetId(undefined);
+      setSectionSeedQuery(city);
+      setTourMapPreset(preset);
+      setTourShowAllSeed(true);
+      setTourNavNonce((n) => n + 1);
+      if (window.location.hash !== '#/tours') {
+        window.location.hash = '#/tours';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    []
+  );
 
   const handleSelectSearchHit = useCallback(
     (hit: SearchHit) => {
@@ -376,6 +410,7 @@ export function App() {
           {route === 'overview' && (
             <OverviewSection
               onNavigate={navigate}
+              onOpenTourMap={handleOpenTourMap}
               onOpenSearch={() => setSearchOpen(true)}
               listenedCount={state.listenedIds.length}
               githubStats={githubStats}
@@ -415,6 +450,9 @@ export function App() {
             <ToursSection
               initialTourId={focusTargetId}
               initialQuery={sectionSeedQuery}
+              initialFocusPreset={tourMapPreset}
+              initialShowAllTours={tourShowAllSeed}
+              navNonce={tourNavNonce}
               t={t}
             />
           )}
