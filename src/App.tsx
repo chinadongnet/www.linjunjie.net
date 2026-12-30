@@ -10,6 +10,7 @@ import {
   Home,
   ListMusic,
   Moon,
+  Music2,
   PenTool,
   Search,
   ShieldCheck,
@@ -25,6 +26,7 @@ import { BriefsSection } from './components/BriefsSection';
 import { ComplianceSection } from './components/ComplianceSection';
 import { DiscographySection } from './components/DiscographySection';
 import { LibrarySection } from './components/LibrarySection';
+import { MusicTheorySection } from './components/MusicTheorySection';
 import { OverviewSection } from './components/OverviewSection';
 import { type PaletteCommand, SearchModal } from './components/SearchModal';
 import { SongwritingSection } from './components/SongwritingSection';
@@ -50,6 +52,7 @@ const VALID_ROUTES: RouteId[] = [
   'overview',
   'discography',
   'tracks',
+  'theory',
   'songwriting',
   'tours',
   'awards',
@@ -85,6 +88,13 @@ const NAV_ITEMS: { id: RouteId; label: string; icon: typeof Home; description: s
     icon: ListMusic,
     description:
       '跨录音室专辑、独立单曲与《梦想的声音》改编现场的林俊杰全曲目统一检索索引，支持简体繁体互搜与本地听歌进度打卡（零歌词、正版直链）。'
+  },
+  {
+    id: 'theory',
+    label: '乐理元数据',
+    icon: Music2,
+    description:
+      '收录林俊杰跨时代代表作的客观乐理参数：原调、BPM、拍号、人声音域跨度、乐器编制与通用和声进行公式（零曲谱、零 MIDI、零歌词）。'
   },
   {
     id: 'songwriting',
@@ -354,6 +364,14 @@ export function App() {
         action: pickRandomUnlistened
       },
       {
+        id: 'cmd-music-theory',
+        label: '浏览客观乐理元数据图谱（调性 / BPM / 音域 / 通用和声公式）',
+        subtitle: '查看 16 首代表作原调、拍号、人声音域跨度、乐器编制与抽象和弦色彩演示',
+        keywords: 'theory yueli bpm key yinvyu 乐理 调性 音域 拍号 和弦 和声 节拍器',
+        badge: '乐理',
+        action: () => navigate('theory')
+      },
+      {
         id: 'cmd-globe-3d',
         label: '打开 3D 可旋转巡演地球仪',
         subtitle: '切换至巡演年表 3D 正射投影地球仪，自由拨动查看五大洲 233 场足迹',
@@ -592,6 +610,7 @@ export function App() {
               onToggleListened={handleToggleListenedWithFx}
               onMarkManyListened={markManyListened}
               onToggleFavorite={handleToggleFavoriteWithFx}
+              onOpenTheory={(trackId) => navigate('theory', trackId)}
               initialFocusId={focusTargetId}
               t={t}
             />
@@ -603,6 +622,15 @@ export function App() {
               favoriteIds={state.favoriteIds}
               onToggleListened={handleToggleListenedWithFx}
               onToggleFavorite={handleToggleFavoriteWithFx}
+              onOpenTheory={(trackId) => navigate('theory', trackId)}
+              initialQuery={sectionSeedQuery}
+              t={t}
+            />
+          )}
+          {route === 'theory' && (
+            <MusicTheorySection
+              key={`${focusTargetId ?? ''}-${sectionSeedQuery}`}
+              initialFocusId={focusTargetId}
               initialQuery={sectionSeedQuery}
               t={t}
             />

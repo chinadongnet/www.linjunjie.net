@@ -1,6 +1,7 @@
-import { Check, ShieldCheck, Star } from 'lucide-react';
+import { Check, Music2, ShieldCheck, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { STUDIO_ALBUMS } from '../data/discography';
+import { THEORY_BY_TRACK_ID, TRACK_THEORY_PROFILES } from '../data/musicTheory';
 import { DREAM_VOICE_SONGS, STANDALONE_SINGLES } from '../data/singles';
 import type { EraId } from '../types/archive';
 import { buildLicensedSearchLinks } from '../utils/platformLinks';
@@ -11,6 +12,7 @@ interface TracksSectionProps {
   favoriteIds: string[];
   onToggleListened: (id: string) => void;
   onToggleFavorite: (id: string) => void;
+  onOpenTheory?: (trackId: string) => void;
   initialQuery?: string;
   t: (text: string) => string;
 }
@@ -111,13 +113,22 @@ export function TracksSection({
   favoriteIds,
   onToggleListened,
   onToggleFavorite,
+  onOpenTheory,
   initialQuery = '',
   t
 }: TracksSectionProps) {
   const allTracks = useMemo(() => buildUnifiedTracks(), []);
   const [query, setQuery] = useState(initialQuery);
   const [kindFilter, setKindFilter] = useState<
-    'all' | 'lead' | 'standalone' | 'dream-voice' | 'duet' | 'english' | 'instrumental' | 'gma'
+    | 'all'
+    | 'has-theory'
+    | 'lead'
+    | 'standalone'
+    | 'dream-voice'
+    | 'duet'
+    | 'english'
+    | 'instrumental'
+    | 'gma'
   >('all');
   const [progressFilter, setProgressFilter] = useState<'all' | 'listened' | 'favorite' | 'unlistened'>('all');
   const [sortBy, setSortBy] = useState<'year-desc' | 'year-asc' | 'title'>('year-desc');
@@ -128,6 +139,7 @@ export function TracksSection({
   const filtered = useMemo(() => {
     const q = normalizeForSearch(query);
     const result = allTracks.filter((row) => {
+      if (kindFilter === 'has-theory' && !THEORY_BY_TRACK_ID[row.id]) return false;
       if (kindFilter === 'lead' && !row.isLead) return false;
       if (kindFilter === 'duet' && !row.isDuet) return false;
       if (kindFilter === 'english' && !row.isEnglish) return false;
@@ -205,6 +217,7 @@ export function TracksSection({
           {(
             [
               ['all', '全部曲目'],
+              ['has-theory', `含乐理元数据 (${TRACK_THEORY_PROFILES.length})`],
               ['lead', '主打 / 领衔单曲'],
               ['standalone', '独立单曲与合作'],
               ['dream-voice', '《梦想的声音》改编'],
@@ -246,6 +259,7 @@ export function TracksSection({
               const isListened = listenedSet.has(row.id);
               const isFav = favoriteSet.has(row.id);
               const links = buildLicensedSearchLinks(row.title);
+              const theory = THEORY_BY_TRACK_ID[row.id];
               return (
                 <tr key={row.id}>
                   <td>
@@ -289,6 +303,28 @@ export function TracksSection({
                     {row.note && (
                       <div style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)', marginTop: '0.12rem' }}>
                         {t(row.note)}
+                      </div>
+                    )}
+                    {theory && (
+                      <div className="theory-inline-strip">
+                        <span className="tag font-mono">{t(theory.keyLabel.split(' / ')[0])}</span>
+                        <span className="tag font-mono">
+                          {theory.bpm} BPM · {theory.timeSignature}
+                        </span>
+                        <span className="tag font-mono">
+                          {theory.vocalRange.low}–{theory.vocalRange.high}
+                        </span>
+                        <span className="tag font-mono">{theory.harmonyFormula.roman}</span>
+                        {onOpenTheory && (
+                          <button
+                            type="button"
+                            className="theory-inline-btn"
+                            onClick={() => onOpenTheory(row.id)}
+                          >
+                            <Music2 size={11} />
+                            {t('乐理卡片')}
+                          </button>
+                        )}
                       </div>
                     )}
                   </td>

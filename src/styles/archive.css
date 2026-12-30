@@ -308,7 +308,7 @@ button {
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.14rem;
   overflow-x: auto;
   scrollbar-width: none;
   padding-bottom: 0.55rem;
@@ -321,14 +321,14 @@ button {
 .nav-tab {
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
+  gap: 0.32rem;
   white-space: nowrap;
-  padding: 0.42rem 0.75rem;
+  padding: 0.4rem 0.58rem;
   border-radius: 6px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink-secondary);
-  font-size: 0.87rem;
+  font-size: 0.83rem;
   transition: all 0.15s ease;
 }
 
@@ -2285,6 +2285,498 @@ html[data-vt='route']::view-transition-new(root) {
   color: var(--ok);
   font-size: 0.8rem;
   font-weight: 600;
+}
+
+/* 7. Objective Music Theory Metadata Atlas */
+.theory-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.8rem;
+}
+
+.theory-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.theory-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.theory-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+.theory-dot.is-accent {
+  background: var(--accent);
+}
+
+.theory-dot.is-gold {
+  background: var(--gold);
+}
+
+.theory-chart-row:hover rect:first-child {
+  fill: var(--bg-subtle);
+}
+
+.theory-formula-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.theory-formula-bar-btn {
+  width: 100%;
+  text-align: left;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.theory-formula-bar-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
+}
+
+.theory-formula-bar-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.theory-formula-bar-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.8rem;
+}
+
+.theory-formula-bar-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.theory-formula-bar-roman {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  margin-right: auto;
+}
+
+.theory-formula-bar-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.theory-mini-summary {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.theory-mini-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: 0.38rem;
+}
+
+.theory-mini-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.theory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+@media (max-width: 920px) {
+  .theory-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.theory-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.theory-card.is-focused {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+}
+
+.theory-card-head {
+  position: relative;
+  padding: 0.95rem 1.15rem;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.theory-card-meta {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.03em;
+  margin-bottom: 0.18rem;
+}
+
+.theory-card-title {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+.theory-card-feat {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.theory-card-en {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  margin-top: 0.12rem;
+}
+
+.theory-key-badge {
+  flex-shrink: 0;
+  text-align: right;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+}
+
+.theory-key-main {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.2;
+}
+
+.theory-key-sub {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  margin-top: 0.12rem;
+}
+
+.theory-card-body {
+  padding: 1rem 1.15rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  flex: 1;
+}
+
+.theory-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.theory-spec-cell {
+  padding: 0.62rem 0.75rem;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.theory-spec-span2 {
+  grid-column: 1 / -1;
+}
+
+.theory-spec-label {
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+}
+
+.theory-spec-val {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 0.15rem;
+}
+
+.theory-metro-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  margin-top: 0.42rem;
+}
+
+.theory-mini-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.22rem 0.52rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--ink-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.theory-mini-action:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.theory-mini-action.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.theory-beat-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.theory-beat-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  transition: transform 0.08s ease, background-color 0.08s ease;
+}
+
+.theory-beat-dot.is-downbeat {
+  width: 9px;
+  height: 9px;
+}
+
+.theory-beat-dot.is-lit {
+  background: var(--accent);
+  transform: scale(1.3);
+}
+
+.theory-range-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.theory-range-span-text {
+  font-size: 0.71rem;
+  color: var(--ink-secondary);
+}
+
+.theory-pitch-btns {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.theory-mini-ruler {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  margin: 0.48rem 0 0.38rem;
+  overflow: hidden;
+}
+
+.theory-ruler-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-strong);
+}
+
+.theory-ruler-mark.is-highc {
+  background: var(--accent);
+  opacity: 0.7;
+}
+
+.theory-ruler-bar {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  border-radius: 999px;
+  background: var(--gold);
+}
+
+.theory-ruler-bar.is-high {
+  background: var(--accent);
+}
+
+.theory-range-note {
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.theory-harmony-box {
+  padding: 0.75rem 0.85rem;
+  border-radius: 9px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.theory-harmony-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.theory-harmony-name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 0.08rem;
+}
+
+.theory-chord-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.26rem;
+}
+
+.theory-chord-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26rem;
+}
+
+.theory-chord-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 2.55rem;
+  padding: 0.24rem 0.42rem;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  transition: all 0.14s ease;
+}
+
+.theory-chord-chip.is-lit {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  transform: translateY(-2px);
+}
+
+.theory-chord-roman {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.theory-chord-letter {
+  font-size: 0.68rem;
+  opacity: 0.78;
+  line-height: 1.15;
+}
+
+.theory-chord-arrow {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.theory-harmony-desc {
+  font-size: 0.77rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.theory-modulation-line {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  padding-top: 0.4rem;
+  border-top: 1px dashed var(--border);
+}
+
+.theory-note-line {
+  margin: 0;
+  font-size: 0.81rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.theory-card-footer {
+  margin-top: auto;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+/* Inline Theory Pill inside Tracks & Album Modals */
+.theory-inline-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28rem;
+  margin-top: 0.28rem;
+}
+
+.theory-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+  padding: 0.12rem 0.46rem;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--border));
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.71rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.theory-inline-btn:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
