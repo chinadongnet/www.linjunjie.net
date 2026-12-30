@@ -34,6 +34,14 @@ import { TimelineSection } from './components/TimelineSection';
 import { ToursSection } from './components/ToursSection';
 import { buildUnifiedTracks, TracksSection } from './components/TracksSection';
 import { SITE_META } from './data/profile';
+import {
+  getRouteCanonicalUrl,
+  getRouteMarkdownUrl,
+  getRoutePath,
+  parseRouteFromLocation,
+  ROUTE_BY_ID,
+  ROUTE_LIST
+} from './data/routes';
 import { CITY_COORDS, MACRO_REGIONS, type MapFocusPresetId } from './data/tourGeo';
 import { useGithubStats } from './hooks/useGithubStats';
 import { useLocalArchive } from './hooks/useLocalArchive';
@@ -48,113 +56,56 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-const VALID_ROUTES: RouteId[] = [
-  'overview',
-  'discography',
-  'tracks',
-  'theory',
-  'songwriting',
-  'tours',
-  'awards',
-  'timeline',
-  'briefs',
-  'library',
-  'compliance'
-];
+const ROUTE_ICONS: Record<RouteId, typeof Home> = {
+  overview: Home,
+  discography: Disc3,
+  tracks: ListMusic,
+  theory: Music2,
+  songwriting: PenTool,
+  tours: Compass,
+  awards: Award,
+  timeline: Clock,
+  briefs: FileText,
+  library: BookmarkCheck,
+  compliance: ShieldCheck
+};
 
-function parseHashRoute(): RouteId {
-  const raw = window.location.hash.replace(/^#\/?/, '').split('?')[0].trim() as RouteId;
-  return VALID_ROUTES.includes(raw) ? raw : 'overview';
+const NAV_ITEMS = ROUTE_LIST.map((item) => ({
+  ...item,
+  icon: ROUTE_ICONS[item.id]
+}));
+
+function readCurrentRoute(): RouteId {
+  if (typeof window === 'undefined') return 'overview';
+  return parseRouteFromLocation(window.location.pathname, window.location.hash).route;
 }
-
-const NAV_ITEMS: { id: RouteId; label: string; icon: typeof Home; description: string }[] = [
-  {
-    id: 'overview',
-    label: '档案总览',
-    icon: Home,
-    description:
-      '非官方、非商业化纯文字音乐资料整理站（www.linjunjie.net）。系统收录林俊杰自2003年出道至2026年的15张录音室专辑、98首单曲、146首为他人创作、233场世界巡演、482条奖项记录与正版平台入口。'
-  },
-  {
-    id: 'discography',
-    label: '专辑全集',
-    icon: Disc3,
-    description:
-      '林俊杰 2003—2026 全部 15 张正规录音室专辑逐曲目录（标注词曲编制作角色）、现场/精选/EP 发行、出版书籍 ISBN 与影视综艺公开档案。'
-  },
-  {
-    id: 'tracks',
-    label: '全曲目索引',
-    icon: ListMusic,
-    description:
-      '跨录音室专辑、独立单曲与《梦想的声音》改编现场的林俊杰全曲目统一检索索引，支持简体繁体互搜与本地听歌进度打卡（零歌词、正版直链）。'
-  },
-  {
-    id: 'theory',
-    label: '乐理元数据',
-    icon: Music2,
-    description:
-      '收录林俊杰跨时代代表作的客观乐理参数：原调、BPM、拍号、人声音域跨度、乐器编制与通用和声进行公式（零曲谱、零 MIDI、零歌词）。'
-  },
-  {
-    id: 'songwriting',
-    label: '为他人创作',
-    icon: PenTool,
-    description:
-      '林俊杰自 2000 年起为张惠妹、王心凌、陈奕迅、S.H.E 等歌手担任作曲、作词、编曲或制作的 146 首公开幕后音乐创作完整档案。'
-  },
-  {
-    id: 'tours',
-    label: '巡演年表',
-    icon: Compass,
-    description:
-      '林俊杰 6 大系列（7 阶段）共 233 场世界巡回演唱会逐场时间、城市、场馆与嘉宾记录，涵盖 JJ20 / JJ20 FINAL LAP 104 场完整年表。'
-  },
-  {
-    id: 'awards',
-    label: '奖项荣誉',
-    icon: Award,
-    description:
-      '林俊杰 2003—2026 全部 482 条公开颁奖礼获奖与提名台账，完整梳理台湾金曲奖 22 次入围 4 次获奖及 2026 年最新荣誉。'
-  },
-  {
-    id: 'timeline',
-    label: '演艺大事记',
-    icon: Clock,
-    description:
-      '1999—2026 年林俊杰音乐生涯公开演艺大事记时间轴，客观记录重要专辑发行、巡演里程碑与奖项节点。'
-  },
-  {
-    id: 'briefs',
-    label: '客观简讯',
-    icon: FileText,
-    description:
-      '林俊杰 2024—2026 公开音乐发行、巡演与奖项客观简讯，严格遵循 1~2 句原创事实摘要并附权威来源外链。'
-  },
-  {
-    id: 'library',
-    label: '本地清单',
-    icon: BookmarkCheck,
-    description:
-      '纯本地浏览器 localStorage 听歌打卡、收藏歌单与 JSON 备份恢复工具，零账号、零云端上报。'
-  },
-  {
-    id: 'compliance',
-    label: '合规与声明',
-    icon: ShieldCheck,
-    description:
-      'www.linjunjie.net 五项纯文字法律合规准则、海外纯静态 CSP 安全架构、GitHub 开源共创及侵权下架联系说明。'
-  }
-];
 
 function updateMetaTag(selector: string, content: string) {
   const el = document.querySelector<HTMLMetaElement>(selector);
   if (el) el.setAttribute('content', content);
 }
 
+function updateLinkTag(selector: string, attrs: Record<string, string>) {
+  const el = document.querySelector<HTMLLinkElement>(selector);
+  if (!el) return;
+  for (const [key, val] of Object.entries(attrs)) {
+    el.setAttribute(key, val);
+  }
+}
+
 function readInitialSearchParam(): string {
   if (typeof window === 'undefined') return '';
-  return new URLSearchParams(window.location.search).get('q')?.trim() ?? '';
+  const directQ = new URLSearchParams(window.location.search).get('q')?.trim();
+  if (directQ) return directQ;
+  const { legacyQuery } = parseRouteFromLocation(window.location.pathname, window.location.hash);
+  if (legacyQuery) {
+    return new URLSearchParams(legacyQuery).get('q')?.trim() ?? '';
+  }
+  return '';
+}
+
+function isPlainLeftClick(e: ReactMouseEvent<HTMLAnchorElement>): boolean {
+  return !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
 }
 
 export function App() {
@@ -173,7 +124,7 @@ export function App() {
   } = useLocalArchive();
 
   const githubStats = useGithubStats();
-  const [route, setRoute] = useState<RouteId>(parseHashRoute);
+  const [route, setRoute] = useState<RouteId>(readCurrentRoute);
   const [modalSeedQuery, setModalSeedQuery] = useState<string>(readInitialSearchParam);
   const [searchOpen, setSearchOpen] = useState<boolean>(() => Boolean(readInitialSearchParam()));
   const [focusTargetId, setFocusTargetId] = useState<string | undefined>(undefined);
@@ -188,25 +139,49 @@ export function App() {
   const t = useCallback((text: string) => formatScript(text, state.scriptMode), [state.scriptMode]);
 
   useEffect(() => {
-    const activeNav = NAV_ITEMS.find((n) => n.id === route) ?? NAV_ITEMS[0];
-    const pageName = t(activeNav.label);
+    const activeMeta = ROUTE_BY_ID[route] ?? ROUTE_BY_ID.overview;
+    const pageName = t(activeMeta.label);
     const nextTitle =
       route === 'overview'
         ? `${t(SITE_META.title)} · ${t(SITE_META.subtitle)} | ${SITE_META.domain}`
         : `${pageName} · ${t(SITE_META.title)} | ${SITE_META.domain}`;
-    const nextDesc = t(activeNav.description);
+    const nextDesc = t(activeMeta.description);
+    const canonicalUrl = getRouteCanonicalUrl(route);
+    const markdownUrl = getRouteMarkdownUrl(route);
+
     document.title = nextTitle;
     updateMetaTag('meta[name="description"]', nextDesc);
+    updateMetaTag('meta[name="keywords"]', activeMeta.keywords);
+    updateMetaTag('meta[property="og:url"]', canonicalUrl);
     updateMetaTag('meta[property="og:title"]', nextTitle);
     updateMetaTag('meta[property="og:description"]', nextDesc);
     updateMetaTag('meta[name="twitter:title"]', nextTitle);
     updateMetaTag('meta[name="twitter:description"]', nextDesc);
+    updateLinkTag('link[rel="canonical"]', { href: canonicalUrl });
+    updateLinkTag('link[rel="alternate"][type="text/markdown"]', {
+      href: markdownUrl,
+      title: `Markdown 版 · ${pageName}`
+    });
   }, [route, t]);
 
   useEffect(() => {
-    const onHashChange = () => setRoute(parseHashRoute());
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    const syncFromLocation = () => {
+      const parsed = parseRouteFromLocation(window.location.pathname, window.location.hash);
+      setRoute(parsed.route);
+      if (parsed.shouldNormalizeUrl) {
+        const nextPath = getRoutePath(parsed.route);
+        const search = window.location.search || (parsed.legacyQuery ? `?${parsed.legacyQuery}` : '');
+        window.history.replaceState(null, '', `${nextPath}${search}`);
+      }
+    };
+
+    syncFromLocation();
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
   }, []);
 
   useEffect(() => {
@@ -247,14 +222,27 @@ export function App() {
         setTourShowAllSeed(Boolean(!targetId && seedQuery));
         setTourNavNonce((n) => n + 1);
       }
-      const targetHash = `#/${nextRoute}`;
-      if (window.location.hash !== targetHash) {
-        window.location.hash = targetHash;
+      const targetPath = getRoutePath(nextRoute);
+      if (
+        window.location.pathname !== targetPath ||
+        window.location.hash !== '' ||
+        window.location.search !== ''
+      ) {
+        window.history.pushState(null, '', targetPath);
       }
     };
     runViewTransition(apply, { kind: 'route' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  const handleAnchorNav = useCallback(
+    (e: ReactMouseEvent<HTMLAnchorElement>, targetRoute: RouteId) => {
+      if (!isPlainLeftClick(e)) return;
+      e.preventDefault();
+      navigate(targetRoute);
+    },
+    [navigate]
+  );
 
   const handleOpenTourMap = useCallback(
     (opts?: { city?: string; focusPreset?: MapFocusPresetId; viewMode?: 'flat' | 'globe' }) => {
@@ -275,8 +263,13 @@ export function App() {
         setTourViewMode(opts?.viewMode ?? 'flat');
         setTourShowAllSeed(true);
         setTourNavNonce((n) => n + 1);
-        if (window.location.hash !== '#/tours') {
-          window.location.hash = '#/tours';
+        const targetPath = getRoutePath('tours');
+        if (
+          window.location.pathname !== targetPath ||
+          window.location.hash !== '' ||
+          window.location.search !== ''
+        ) {
+          window.history.pushState(null, '', targetPath);
         }
       };
       runViewTransition(apply, { kind: 'route' });
@@ -449,10 +442,10 @@ export function App() {
       <header className="site-header">
         <div className="container">
           <div className="header-top">
-            <button
-              type="button"
+            <a
+              href={getRoutePath('overview')}
               className="brand-btn"
-              onClick={() => navigate('overview')}
+              onClick={(e) => handleAnchorNav(e, 'overview')}
               aria-label={t('返回档案总览首页')}
             >
               <svg viewBox="0 0 48 48" className="brand-emblem" aria-hidden="true">
@@ -482,7 +475,7 @@ export function App() {
                   {SITE_META.domain} · {t(SITE_META.subtitle)}
                 </span>
               </div>
-            </button>
+            </a>
 
             <div className="header-actions">
               <button
@@ -572,11 +565,11 @@ export function App() {
               const Icon = item.icon;
               const isActive = route === item.id;
               return (
-                <button
+                <a
                   key={item.id}
-                  type="button"
+                  href={item.path}
                   className={`nav-tab${isActive ? ' active' : ''}`}
-                  onClick={() => navigate(item.id)}
+                  onClick={(e) => handleAnchorNav(e, item.id)}
                   aria-current={isActive ? 'page' : undefined}
                 >
                   <Icon size={15} />
@@ -584,7 +577,7 @@ export function App() {
                   {item.id === 'library' && state.listenedIds.length > 0 && (
                     <span className="nav-badge font-mono">{state.listenedIds.length}</span>
                   )}
-                </button>
+                </a>
               );
             })}
           </nav>
@@ -694,18 +687,54 @@ export function App() {
             <div>
               <strong style={{ display: 'block', marginBottom: '0.45rem' }}>{t('档案导航')}</strong>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.32rem' }}>
-                <button type="button" className="btn btn-sm btn-ghost" style={{ justifyContent: 'flex-start', paddingLeft: 0 }} onClick={() => navigate('discography')}>
+                <a
+                  href={getRoutePath('discography')}
+                  className="btn btn-sm btn-ghost"
+                  style={{ justifyContent: 'flex-start', paddingLeft: 0 }}
+                  onClick={(e) => handleAnchorNav(e, 'discography')}
+                >
                   {t('15 张录音室专辑全集')}
-                </button>
-                <button type="button" className="btn btn-sm btn-ghost" style={{ justifyContent: 'flex-start', paddingLeft: 0 }} onClick={() => navigate('tours')}>
-                  {t('世界巡回演唱会年表')}
-                </button>
-                <button type="button" className="btn btn-sm btn-ghost" style={{ justifyContent: 'flex-start', paddingLeft: 0 }} onClick={() => navigate('awards')}>
-                  {t('金曲奖完整名录')}
-                </button>
-                <button type="button" className="btn btn-sm btn-ghost" style={{ justifyContent: 'flex-start', paddingLeft: 0 }} onClick={() => navigate('compliance')}>
+                </a>
+                <a
+                  href={getRoutePath('songwriting')}
+                  className="btn btn-sm btn-ghost"
+                  style={{ justifyContent: 'flex-start', paddingLeft: 0 }}
+                  onClick={(e) => handleAnchorNav(e, 'songwriting')}
+                >
+                  {t('146 首为他人创作档案')}
+                </a>
+                <a
+                  href={getRoutePath('tours')}
+                  className="btn btn-sm btn-ghost"
+                  style={{ justifyContent: 'flex-start', paddingLeft: 0 }}
+                  onClick={(e) => handleAnchorNav(e, 'tours')}
+                >
+                  {t('233 场世界巡回演唱会年表')}
+                </a>
+                <a
+                  href={getRoutePath('awards')}
+                  className="btn btn-sm btn-ghost"
+                  style={{ justifyContent: 'flex-start', paddingLeft: 0 }}
+                  onClick={(e) => handleAnchorNav(e, 'awards')}
+                >
+                  {t('482 条奖项与金曲奖完整名录')}
+                </a>
+                <a
+                  href={getRoutePath('theory')}
+                  className="btn btn-sm btn-ghost"
+                  style={{ justifyContent: 'flex-start', paddingLeft: 0 }}
+                  onClick={(e) => handleAnchorNav(e, 'theory')}
+                >
+                  {t('客观乐理元数据图谱')}
+                </a>
+                <a
+                  href={getRoutePath('compliance')}
+                  className="btn btn-sm btn-ghost"
+                  style={{ justifyContent: 'flex-start', paddingLeft: 0 }}
+                  onClick={(e) => handleAnchorNav(e, 'compliance')}
+                >
                   {t('五项合规规范与架构白皮书')}
-                </button>
+                </a>
               </div>
             </div>
             <div>

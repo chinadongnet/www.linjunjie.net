@@ -26,6 +26,12 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
 User-agent: PerplexityBot
 Allow: /
 
@@ -38,3 +44,5 @@ Allow: /
 Sitemap: https://www.linjunjie.net/sitemap.xml
 # LLMs.txt: https://www.linjunjie.net/llms.txt
 # Full LLMs Text: https://www.linjunjie.net/llms-full.txt
+# Structured JSON: https://www.linjunjie.net/archive-summary.json
+# Per-section Agent Markdown mirrors: https://www.linjunjie.net/{overview,discography,tracks,theory,songwriting,tours,awards,timeline,briefs,library,compliance}.md
