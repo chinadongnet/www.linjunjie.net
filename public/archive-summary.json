@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "generatedAt": "2026-12-29",
   "site": {
     "domain": "www.linjunjie.net",
@@ -11,8 +11,88 @@
     "isOfficial": false,
     "isCommercial": false,
     "llmsTxt": "https://www.linjunjie.net/llms.txt",
-    "llmsFullTxt": "https://www.linjunjie.net/llms-full.txt"
+    "llmsFullTxt": "https://www.linjunjie.net/llms-full.txt",
+    "sitemapXml": "https://www.linjunjie.net/sitemap.xml"
   },
+  "pages": [
+    {
+      "id": "overview",
+      "label": "档案总览",
+      "url": "https://www.linjunjie.net/",
+      "markdownUrl": "https://www.linjunjie.net/overview.md",
+      "description": "非官方、非商业化纯文字音乐资料整理站（www.linjunjie.net）。系统收录新加坡歌手林俊杰（JJ Lin）自2003年出道至2026年的15张录音室专辑完整曲目目录、98首独立单曲、146首为他人创作档案、233场世界巡演逐场年表、482条奖项记录、乐理元数据与正版收听平台入口。不提供歌词、不搬运全文、不涉八卦隐私、不开设评论区。"
+    },
+    {
+      "id": "discography",
+      "label": "专辑全集",
+      "url": "https://www.linjunjie.net/discography",
+      "markdownUrl": "https://www.linjunjie.net/discography.md",
+      "description": "林俊杰（JJ Lin）2003—2026 全部 15 张正规录音室专辑逐曲目录（标注词曲编制作角色）、19 张现场/精选/EP/影音发行、10 部出版书籍 ISBN 与 36 条影视综艺公开档案。"
+    },
+    {
+      "id": "tracks",
+      "label": "全曲目索引",
+      "url": "https://www.linjunjie.net/tracks",
+      "markdownUrl": "https://www.linjunjie.net/tracks.md",
+      "description": "跨 15 张录音室专辑、98 首独立与合作单曲及 37 首《梦想的声音》改编舞台的林俊杰全曲目统一检索索引，支持简繁互搜与本地听歌进度打卡（零歌词、正版直链）。"
+    },
+    {
+      "id": "theory",
+      "label": "乐理元数据",
+      "url": "https://www.linjunjie.net/theory",
+      "markdownUrl": "https://www.linjunjie.net/theory.md",
+      "description": "收录林俊杰跨时代代表作的客观乐理参数：原调、BPM、拍号、人声音域跨度、乐器编制与通用教科书和声进行公式，附 Web Audio 节拍器与音域/和弦色彩参考工具（零曲谱、零 MIDI、零歌词）。"
+    },
+    {
+      "id": "songwriting",
+      "label": "为他人创作",
+      "url": "https://www.linjunjie.net/songwriting",
+      "markdownUrl": "https://www.linjunjie.net/songwriting.md",
+      "description": "林俊杰自 2000 年起为张惠妹、王心凌、陈奕迅、S.H.E、蔡依林、萧敬腾等歌手担任作曲、作词、编曲或制作的 146 首公开幕后音乐创作完整档案（全生涯公开创作 378 首）。"
+    },
+    {
+      "id": "tours",
+      "label": "巡演年表",
+      "url": "https://www.linjunjie.net/tours",
+      "markdownUrl": "https://www.linjunjie.net/tours.md",
+      "description": "林俊杰 6 大系列（7 阶段）共 233 场世界巡回演唱会逐场时间、城市、场馆与嘉宾完整年表，涵盖 JJ20 / JJ20 FINAL LAP 104 场记录、39 场专场音乐节与 39 次演唱会嘉宾档案。"
+    },
+    {
+      "id": "awards",
+      "label": "奖项荣誉",
+      "url": "https://www.linjunjie.net/awards",
+      "markdownUrl": "https://www.linjunjie.net/awards.md",
+      "description": "林俊杰 2003—2026 全部 482 条公开颁奖礼获奖与提名台账，完整梳理台湾金曲奖（GMA）22 次入围 4 次获奖（含两届最佳国语男歌手奖、最佳作曲人奖、最佳新人奖）及 2026 年最新荣誉。"
+    },
+    {
+      "id": "timeline",
+      "label": "演艺大事记",
+      "url": "https://www.linjunjie.net/timeline",
+      "markdownUrl": "https://www.linjunjie.net/timeline.md",
+      "description": "1999—2026 年林俊杰音乐生涯公开演艺大事记编年体时间轴，客观记录海蝶音乐、华纳音乐与独立厂牌时期的重要专辑发行、巡演里程碑与奖项节点。"
+    },
+    {
+      "id": "briefs",
+      "label": "客观简讯",
+      "url": "https://www.linjunjie.net/briefs",
+      "markdownUrl": "https://www.linjunjie.net/briefs.md",
+      "description": "林俊杰 2024—2026 公开音乐发行、巡演舞台与奖项客观简讯，严格遵循 1~2 句原创事实摘要并附联合早报、中央社等权威来源原文外链，绝不搬运全文。"
+    },
+    {
+      "id": "library",
+      "label": "本地清单",
+      "url": "https://www.linjunjie.net/library",
+      "markdownUrl": "https://www.linjunjie.net/library.md",
+      "description": "纯本地浏览器 localStorage 听歌打卡进度统计、收藏歌单、复古黑胶听歌档案卡（PNG 海报）与 JSON 备份恢复工具，零账号、零云端上报。"
+    },
+    {
+      "id": "compliance",
+      "label": "合规与声明",
+      "url": "https://www.linjunjie.net/compliance",
+      "markdownUrl": "https://www.linjunjie.net/compliance.md",
+      "description": "www.linjunjie.net 五项纯文字法律合规准则（零歌词、零全文搬运、零八卦隐私、零盗版外链、零评论区）、海外纯静态 CSP 安全架构、GitHub 开源共创及侵权下架联系说明。"
+    }
+  ],
   "github": {
     "repoUrl": "https://github.com/chinadongnet/www.linjunjie.net",
     "apiUrl": "https://api.github.com/repos/chinadongnet/www.linjunjie.net",
@@ -56,6 +136,8 @@
     "otherReleases": 19,
     "standaloneSingles": 98,
     "dreamVoiceSongs": 37,
+    "unifiedTracks": 310,
+    "musicTheoryProfiles": 16,
     "songwritingCredits": 146,
     "totalCareerCreations": 378,
     "tourStages": 7,
@@ -2165,6 +2247,298 @@
       "releaseDate": "2024-01-12",
       "featuring": "史蒂夫·青木、卢卡斯和史蒂夫（Lucas & Steve）",
       "albumNote": "非专辑单曲"
+    }
+  ],
+  "musicTheoryProfiles": [
+    {
+      "trackId": "hv-06",
+      "title": "江南",
+      "albumTitle": "第二天堂",
+      "year": 2004,
+      "keyLabel": "B♭ 大调 / G 五声羽调式",
+      "bpm": 66,
+      "timeSignature": "4/4",
+      "vocalRange": "E3-C♯5",
+      "harmonyFormula": "小调自然下行进行 (i–♭VII–♭VI–V)",
+      "instrumentation": [
+        "钢琴",
+        "古筝音色",
+        "中国笛",
+        "R&B 节奏鼓组",
+        "合成器弦乐",
+        "贝斯"
+      ]
+    },
+    {
+      "trackId": "n89-12",
+      "title": "一千年以后",
+      "albumTitle": "编号89757",
+      "year": 2005,
+      "keyLabel": "E♭ 大调",
+      "bpm": 68,
+      "timeSignature": "4/4",
+      "vocalRange": "E♭3-B4",
+      "harmonyFormula": "卡农进行（Pachelbel 通用级数） (I–V–vi–iii–IV–I–IV–V)",
+      "instrumentation": [
+        "三角钢琴",
+        "管弦乐弦乐组",
+        "原声吉他",
+        "真鼓",
+        "电贝斯"
+      ]
+    },
+    {
+      "trackId": "cc-02",
+      "title": "曹操",
+      "albumTitle": "曹操",
+      "year": 2006,
+      "keyLabel": "E 小调",
+      "bpm": 76,
+      "timeSignature": "4/4",
+      "vocalRange": "E3-E5",
+      "harmonyFormula": "小调摇滚下行四和弦 (i–♭VII–♭VI–V)",
+      "instrumentation": [
+        "失真电吉他",
+        "重型摇滚鼓组",
+        "中国大鼓",
+        "民族吹管采样",
+        "电贝斯"
+      ]
+    },
+    {
+      "trackId": "ws-02",
+      "title": "杀手",
+      "albumTitle": "西界",
+      "year": 2007,
+      "keyLabel": "A 小调",
+      "bpm": 100,
+      "timeSignature": "4/4",
+      "vocalRange": "E3-B4",
+      "harmonyFormula": "小调戏剧张力循环 (i–♭VI–♭III–V)",
+      "instrumentation": [
+        "合成器贝斯",
+        "电子碎拍鼓机",
+        "断奏弦乐",
+        "失真效果器",
+        "电钢琴"
+      ]
+    },
+    {
+      "trackId": "sx-03",
+      "title": "小酒窝",
+      "albumTitle": "JJ陆",
+      "year": 2008,
+      "keyLabel": "G 大调",
+      "bpm": 92,
+      "timeSignature": "4/4",
+      "vocalRange": "D3-A4",
+      "harmonyFormula": "卡农进行（Pachelbel 通用级数） (I–V–vi–iii–IV–I–IV–V)",
+      "instrumentation": [
+        "原声木吉他",
+        "轻快钢琴",
+        "铃鼓与轻击乐",
+        "温暖弦乐",
+        "电贝斯"
+      ]
+    },
+    {
+      "trackId": "sx-05",
+      "title": "醉赤壁",
+      "albumTitle": "JJ陆",
+      "year": 2008,
+      "keyLabel": "A♭ 大调 / F 五声调式",
+      "bpm": 75,
+      "timeSignature": "4/4",
+      "vocalRange": "E♭3-B♭4",
+      "harmonyFormula": "4536251 华语抒情经典进行 (IV–V–iii–vi–ii–V–I)",
+      "instrumentation": [
+        "琵琶",
+        "古筝",
+        "箫 / 竹笛",
+        "流行钢琴",
+        "弦乐组",
+        "流行鼓组"
+      ]
+    },
+    {
+      "trackId": "hd-06",
+      "title": "背对背拥抱",
+      "albumTitle": "100天",
+      "year": 2009,
+      "keyLabel": "E♭ 大调",
+      "bpm": 66,
+      "timeSignature": "4/4",
+      "vocalRange": "E♭3-B4",
+      "harmonyFormula": "4536251 华语抒情经典进行 (IV–V–iii–vi–ii–V–I)",
+      "instrumentation": [
+        "钢琴",
+        "木吉他分解",
+        "电吉他过载",
+        "真鼓",
+        "弦乐队"
+      ]
+    },
+    {
+      "trackId": "ss-01",
+      "title": "她说",
+      "albumTitle": "她说 概念自选辑",
+      "year": 2010,
+      "keyLabel": "C 大调",
+      "bpm": 85,
+      "timeSignature": "4/4",
+      "vocalRange": "C3-A4",
+      "harmonyFormula": "1564 流行四和弦（Axis 进行） (I–V–vi–IV)",
+      "instrumentation": [
+        "大三角钢琴",
+        "大提琴独奏",
+        "室内弦乐组",
+        "轻鼓刷",
+        "贝斯"
+      ]
+    },
+    {
+      "trackId": "lf-02",
+      "title": "学不会",
+      "albumTitle": "学不会",
+      "year": 2011,
+      "keyLabel": "F♯ 大调",
+      "bpm": 62,
+      "timeSignature": "4/4",
+      "vocalRange": "F♯3-C♯5",
+      "harmonyFormula": "卡农进行（Pachelbel 通用级数） (I–V–vi–iii–IV–I–IV–V)",
+      "instrumentation": [
+        "古典钢琴",
+        "交响化弦乐团",
+        "铜管 / 定音鼓铺底",
+        "摇滚鼓组",
+        "电吉他"
+      ]
+    },
+    {
+      "trackId": "lf-04",
+      "title": "那些你很冒险的梦",
+      "albumTitle": "学不会",
+      "year": 2011,
+      "keyLabel": "D 大调",
+      "bpm": 68,
+      "timeSignature": "4/4",
+      "vocalRange": "A3-B4",
+      "harmonyFormula": "4536251 华语抒情经典进行 (IV–V–iii–vi–ii–V–I)",
+      "instrumentation": [
+        "原声钢琴",
+        "清音电吉他",
+        "弦乐四重奏",
+        "流行鼓组",
+        "电贝斯"
+      ]
+    },
+    {
+      "trackId": "su-04",
+      "title": "修炼爱情",
+      "albumTitle": "因你而在",
+      "year": 2013,
+      "keyLabel": "E♭ 大调 → E 大调",
+      "bpm": 68,
+      "timeSignature": "4/4",
+      "vocalRange": "E♭3-C5",
+      "harmonyFormula": "6415 抒情张力四和弦 (vi–IV–I–V)",
+      "instrumentation": [
+        "钢琴",
+        "宏大弦乐编排",
+        "木吉他",
+        "过载电吉他",
+        "真鼓与电贝斯"
+      ]
+    },
+    {
+      "trackId": "gn-07",
+      "title": "可惜没如果",
+      "albumTitle": "新地球",
+      "year": 2014,
+      "keyLabel": "A 小调 → C 大调",
+      "bpm": 80,
+      "timeSignature": "4/4",
+      "vocalRange": "E3-A4",
+      "harmonyFormula": "4536251 华语抒情经典进行 (IV–V–iii–vi–ii–V–I)",
+      "instrumentation": [
+        "独奏钢琴",
+        "细腻弦乐铺陈",
+        "原声吉他",
+        "轻缓鼓组",
+        "贝斯"
+      ]
+    },
+    {
+      "trackId": "me-02",
+      "title": "不为谁而作的歌",
+      "albumTitle": "和自己对话",
+      "year": 2015,
+      "keyLabel": "D 大调",
+      "bpm": 73,
+      "timeSignature": "4/4",
+      "vocalRange": "F♯3-C5",
+      "harmonyFormula": "1364 宽广抒情循环 (I–iii–vi–IV)",
+      "instrumentation": [
+        "假人头双耳实景录音",
+        "三角钢琴",
+        "40 人编制弦乐团",
+        "真鼓",
+        "多人和声组"
+      ]
+    },
+    {
+      "trackId": "mb-02",
+      "title": "伟大的渺小",
+      "albumTitle": "伟大的渺小",
+      "year": 2017,
+      "keyLabel": "D 大调",
+      "bpm": 96,
+      "timeSignature": "6/8",
+      "vocalRange": "D3-B4",
+      "harmonyFormula": "6415 抒情张力四和弦 (vi–IV–I–V)",
+      "instrumentation": [
+        "大气钢琴",
+        "电影配乐式弦乐",
+        "合成器氛围音垫",
+        "厚重军鼓 / 通鼓",
+        "延音电吉他"
+      ]
+    },
+    {
+      "trackId": "dl-02",
+      "title": "交换余生",
+      "albumTitle": "幸存者 • 如你",
+      "year": 2020,
+      "keyLabel": "D 大调",
+      "bpm": 66,
+      "timeSignature": "4/4",
+      "vocalRange": "D3-A4",
+      "harmonyFormula": "1564 流行四和弦（Axis 进行） (I–V–vi–IV)",
+      "instrumentation": [
+        "温暖钢琴",
+        "原声木吉他",
+        "抒情弦乐组",
+        "合成器空间音色",
+        "轻缓鼓组"
+      ]
+    },
+    {
+      "trackId": "hp-01",
+      "title": "愿与愁",
+      "albumTitle": "重拾_快乐",
+      "year": 2023,
+      "keyLabel": "F 大调",
+      "bpm": 74,
+      "timeSignature": "4/4",
+      "vocalRange": "E3-C5",
+      "harmonyFormula": "4536251 华语抒情经典进行 (IV–V–iii–vi–ii–V–I)",
+      "instrumentation": [
+        "三角钢琴",
+        "大型弦乐编制",
+        "过载电吉他铺陈",
+        "宏大鼓组",
+        "多人和声合唱"
+      ]
     }
   ],
   "concertTours": [

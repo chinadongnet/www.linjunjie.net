@@ -204,10 +204,51 @@ export interface OfficialPlatform {
   badge: string;
 }
 
+export type TheoryMode = 'major' | 'minor' | 'pentatonic-fusion';
+
+export type HarmonyFormulaId =
+  | 'pachelbel-canon'
+  | 'pop-4536'
+  | 'pop-1564'
+  | 'pop-6415'
+  | 'pop-1364'
+  | 'minor-descending'
+  | 'minor-tension';
+
+export interface TrackTheoryProfile {
+  trackId: string;
+  keyLabel: string;
+  keyRoot: 'C' | 'D' | 'Eb' | 'E' | 'F' | 'F#' | 'G' | 'Ab' | 'A' | 'Bb';
+  mode: TheoryMode;
+  modulationNote: string;
+  bpm: number;
+  tempoFeel: string;
+  timeSignature: '4/4' | '6/8';
+  vocalRange: {
+    low: string;
+    high: string;
+    lowMidi: number;
+    highMidi: number;
+    note: string;
+  };
+  instrumentation: string[];
+  harmonyFormula: {
+    id: HarmonyFormulaId;
+    name: string;
+    roman: string;
+    degrees: string[];
+    chordsInKey: string[];
+    description: string;
+  };
+  styleTags: string[];
+  theoryNote: string;
+}
+
 export type RouteId =
   | 'overview'
   | 'discography'
   | 'tracks'
+  | 'theory'
   | 'songwriting'
   | 'tours'
   | 'awards'

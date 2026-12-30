@@ -7,6 +7,7 @@ import {
   ExternalLink,
   HelpCircle,
   ListMusic,
+  Music2,
   ShieldCheck
 } from 'lucide-react';
 import { AWARD_RECORDS } from '../data/awards';
@@ -94,6 +95,10 @@ export function OverviewSection({
           <button type="button" className="btn" onClick={() => onNavigate('tracks')}>
             <ListMusic size={16} />
             {t(`全曲目索引（${totalUniqueTracks} 首）`)}
+          </button>
+          <button type="button" className="btn" onClick={() => onNavigate('theory')}>
+            <Music2 size={16} />
+            {t('客观乐理元数据图谱')}
           </button>
           <button type="button" className="btn" onClick={() => onNavigate('tours')}>
             <Compass size={16} />

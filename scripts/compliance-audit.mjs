@@ -123,7 +123,18 @@ const publicSeoFiles = [
   path.join(ROOT, 'public/llms-full.txt'),
   path.join(ROOT, 'public/archive-summary.json'),
   path.join(ROOT, 'public/robots.txt'),
-  path.join(ROOT, 'public/sitemap.xml')
+  path.join(ROOT, 'public/sitemap.xml'),
+  path.join(ROOT, 'public/overview.md'),
+  path.join(ROOT, 'public/discography.md'),
+  path.join(ROOT, 'public/tracks.md'),
+  path.join(ROOT, 'public/theory.md'),
+  path.join(ROOT, 'public/songwriting.md'),
+  path.join(ROOT, 'public/tours.md'),
+  path.join(ROOT, 'public/awards.md'),
+  path.join(ROOT, 'public/timeline.md'),
+  path.join(ROOT, 'public/briefs.md'),
+  path.join(ROOT, 'public/library.md'),
+  path.join(ROOT, 'public/compliance.md')
 ];
 
 let seoFilesChecked = 0;
@@ -133,6 +144,23 @@ for (const seoFile of publicSeoFiles) {
   } else {
     auditTextFile(seoFile, { checkMediaTags: false });
     seoFilesChecked += 1;
+  }
+}
+
+// 1b. 校验站点公开索引与 PWA 清单不再使用本站 Hash 路由（#/）
+for (const cleanRouteFile of [
+  path.join(ROOT, 'public/sitemap.xml'),
+  path.join(ROOT, 'public/llms.txt'),
+  path.join(ROOT, 'public/llms-full.txt'),
+  path.join(ROOT, 'public/manifest.webmanifest')
+]) {
+  if (fs.existsSync(cleanRouteFile)) {
+    const content = fs.readFileSync(cleanRouteFile, 'utf8');
+    if (content.includes('www.linjunjie.net/#/') || content.includes('"/#/')) {
+      errors.push(
+        `[SEO/AIEO 路由规范] ${path.relative(ROOT, cleanRouteFile)} 仍包含本站 Hash 路由（#/），请使用干净路径`
+      );
+    }
   }
 }
 

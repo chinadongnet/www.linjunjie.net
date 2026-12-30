@@ -20,17 +20,22 @@
     {
       "name": "巡演交互地图",
       "short_name": "巡演地图",
-      "url": "/#/tours"
+      "url": "/tours"
     },
     {
       "name": "15 张录音室专辑",
       "short_name": "专辑全集",
-      "url": "/#/discography"
+      "url": "/discography"
+    },
+    {
+      "name": "奖项与金曲奖台账",
+      "short_name": "奖项荣誉",
+      "url": "/awards"
     },
     {
       "name": "本地听歌清单与海报卡",
       "short_name": "本地清单",
-      "url": "/#/library"
+      "url": "/library"
     }
   ]
 }

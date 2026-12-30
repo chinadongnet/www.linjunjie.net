@@ -4,11 +4,13 @@ import {
   ChevronUp,
   ExternalLink,
   Info,
+  Music2,
   Star,
   X
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { STUDIO_ALBUMS } from '../data/discography';
+import { THEORY_BY_TRACK_ID } from '../data/musicTheory';
 import { ERA_LABELS } from '../data/profile';
 import {
   DREAM_VOICE_SONGS,
@@ -28,6 +30,7 @@ interface DiscographySectionProps {
   onToggleListened: (id: string) => void;
   onMarkManyListened: (ids: string[], listened: boolean) => void;
   onToggleFavorite: (id: string) => void;
+  onOpenTheory?: (trackId: string) => void;
   initialFocusId?: string;
   t: (text: string) => string;
 }
@@ -55,6 +58,7 @@ export function DiscographySection({
   onToggleListened,
   onMarkManyListened,
   onToggleFavorite,
+  onOpenTheory,
   initialFocusId,
   t
 }: DiscographySectionProps) {
@@ -853,6 +857,7 @@ export function DiscographySection({
                       const isListened = listenedSet.has(track.id);
                       const isFav = favoriteSet.has(track.id);
                       const links = buildLicensedSearchLinks(track.title);
+                      const theory = THEORY_BY_TRACK_ID[track.id];
                       return (
                         <tr key={track.id}>
                           <td className="font-mono" style={{ color: 'var(--ink-muted)' }}>
@@ -924,6 +929,28 @@ export function DiscographySection({
                                 <span className="tag">{t('特别收录')}</span>
                               )}
                             </div>
+                            {theory && (
+                              <div className="theory-inline-strip">
+                                <span className="tag font-mono">
+                                  {t(theory.keyLabel.split(' / ')[0])} · {theory.bpm} BPM ·{' '}
+                                  {theory.timeSignature} · {theory.vocalRange.low}–
+                                  {theory.vocalRange.high}
+                                </span>
+                                {onOpenTheory && (
+                                  <button
+                                    type="button"
+                                    className="theory-inline-btn"
+                                    onClick={() => {
+                                      setActiveModalAlbum(null);
+                                      onOpenTheory(track.id);
+                                    }}
+                                  >
+                                    <Music2 size={11} />
+                                    {t('客观乐理')}
+                                  </button>
+                                )}
+                              </div>
+                            )}
                           </td>
                           <td>
                             <div className="link-strip">
