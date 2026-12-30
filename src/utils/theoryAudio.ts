@@ -175,9 +175,10 @@ export function playGenericChordFormula(
     const timer = window.setTimeout(() => {
       onStep(idx);
       const offsets = degreeToTriadOffsets(deg);
-      // 统一将和弦置于温暖中音区（C4 附近）方便听辨和声色彩
+      const chordBassMidi = baseMidi + offsets[0];
+      // 统一将和弦置于温暖中音区（C4 附近）方便听辨和声色彩，低音与当前级数根音一致
       const triadMidis = offsets.map((off) => baseMidi + 12 + off);
-      playBlockTriad(ctx, [baseMidi, ...triadMidis], stepMs / 1000 - 0.04);
+      playBlockTriad(ctx, [chordBassMidi, ...triadMidis], stepMs / 1000 - 0.04);
     }, idx * stepMs);
     activeTimeouts.push(timer);
   });
@@ -197,9 +198,9 @@ export function startObjectiveMetronome(
   stopAllTheoryAudio();
   const ctx = getAudioContext();
   const beatsPerBar = timeSignature === '6/8' ? 6 : 4;
-  // 6/8 拍以八分音符为一小拍（速度按附点四分音符基准折算为合理听感间隔）
+  // 6/8 拍以八分音符为一小拍，每大拍（附点四分音符）均分为 3 个八分音符
   const intervalMs =
-    timeSignature === '6/8' ? Math.round((60000 / bpm) * 0.5) : Math.round(60000 / bpm);
+    timeSignature === '6/8' ? Math.round(60000 / bpm / 3) : Math.round(60000 / bpm);
 
   let beat = 0;
 
