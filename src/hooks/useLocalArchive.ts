@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FontScale, ScriptMode, ThemeMode } from '../types/archive';
+import { setSoundFxEnabled } from '../utils/soundFx';
 
 const STORAGE_KEY = 'linjunjie_text_archive_v1';
 
@@ -10,6 +11,7 @@ export interface LocalArchiveState {
   theme: ThemeMode;
   fontScale: FontScale;
   scriptMode: ScriptMode;
+  soundEnabled: boolean;
 }
 
 const DEFAULT_STATE: LocalArchiveState = {
@@ -18,7 +20,8 @@ const DEFAULT_STATE: LocalArchiveState = {
   notes: {},
   theme: 'paper',
   fontScale: 'md',
-  scriptMode: 'hans'
+  scriptMode: 'hans',
+  soundEnabled: false
 };
 
 function readInitialState(): LocalArchiveState {
@@ -32,7 +35,8 @@ function readInitialState(): LocalArchiveState {
       notes: parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {},
       theme: parsed.theme === 'night' || parsed.theme === 'minimal' ? parsed.theme : 'paper',
       fontScale: parsed.fontScale === 'sm' || parsed.fontScale === 'lg' ? parsed.fontScale : 'md',
-      scriptMode: parsed.scriptMode === 'hant' ? 'hant' : 'hans'
+      scriptMode: parsed.scriptMode === 'hant' ? 'hant' : 'hans',
+      soundEnabled: Boolean(parsed.soundEnabled)
     };
   } catch {
     return DEFAULT_STATE;
@@ -51,6 +55,7 @@ export function useLocalArchive() {
     document.documentElement.setAttribute('data-theme', state.theme);
     document.documentElement.setAttribute('data-font-scale', state.fontScale);
     document.documentElement.setAttribute('lang', state.scriptMode === 'hant' ? 'zh-Hant' : 'zh-Hans');
+    setSoundFxEnabled(state.soundEnabled);
   }, [state]);
 
   const toggleListened = useCallback((trackId: string) => {
@@ -110,6 +115,11 @@ export function useLocalArchive() {
     setState((prev) => ({ ...prev, scriptMode }));
   }, []);
 
+  const setSoundEnabled = useCallback((soundEnabled: boolean) => {
+    setSoundFxEnabled(soundEnabled);
+    setState((prev) => ({ ...prev, soundEnabled }));
+  }, []);
+
   const importJson = useCallback((rawJson: string): { ok: boolean; message: string } => {
     try {
       const parsed = JSON.parse(rawJson) as Partial<LocalArchiveState>;
@@ -152,6 +162,7 @@ export function useLocalArchive() {
     setTheme,
     setFontScale,
     setScriptMode,
+    setSoundEnabled,
     importJson,
     clearProgress
   };

@@ -2,13 +2,19 @@ import { useMemo, useState } from 'react';
 import { SONGWRITING_CREDITS, TOTAL_CAREER_CREATIONS } from '../data/songwriting';
 import { buildLicensedSearchLinks } from '../utils/platformLinks';
 import { normalizeForSearch } from '../utils/textNormalize';
+import { CollabGraph } from './CollabGraph';
 
 interface SongwritingSectionProps {
   initialQuery?: string;
+  onJumpToTourGuest?: (artistKeyword: string) => void;
   t: (text: string) => string;
 }
 
-export function SongwritingSection({ initialQuery = '', t }: SongwritingSectionProps) {
+export function SongwritingSection({
+  initialQuery = '',
+  onJumpToTourGuest,
+  t
+}: SongwritingSectionProps) {
   const [query, setQuery] = useState(initialQuery);
   const [decadeFilter, setDecadeFilter] = useState<'all' | '2000s' | '2010s' | '2020s'>('all');
   const [roleFilter, setRoleFilter] = useState<'all' | '作曲' | '制作' | '编曲' | '作词' | 'she-says'>('all');
@@ -46,6 +52,12 @@ export function SongwritingSection({ initialQuery = '', t }: SongwritingSectionP
         </div>
         <span className="tag tag-gold font-mono">{SONGWRITING_CREDITS.length} External Credits</span>
       </header>
+
+      <CollabGraph
+        onFilterSongwriting={(artistKey) => setQuery(artistKey)}
+        onJumpToTourGuest={onJumpToTourGuest}
+        t={t}
+      />
 
       <div className="toolbar">
         <input

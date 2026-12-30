@@ -1838,14 +1838,467 @@ html[data-theme='night'] .map-land-path {
   .map-tooltip {
     display: none;
   }
+
+  .poster-gen-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Modern Web Platform Enhancements:
+   1. View Transitions API (Theme Ripple + Shared-Element Atlas Morph)
+   2. CSS Scroll-Driven Animations (Reading Progress + Timeline Reveal)
+   3. 3D Tactile Vinyl Album Cards
+   4. 3D Orthographic Tour Globe & Mode Switch
+   5. Interactive Collaboration Constellation Graph
+   6. Local Canvas PNG Report Card Generator
+   ========================================================================== */
+
+/* 1. View Transitions API */
+html[data-vt='theme']::view-transition-old(root),
+html[data-vt='theme']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-vt='theme']::view-transition-old(root) {
+  z-index: 1;
+}
+
+html[data-vt='theme']::view-transition-new(root) {
+  z-index: 9999;
+  animation: vt-theme-ripple 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes vt-theme-ripple {
+  from {
+    clip-path: circle(0px at var(--vt-x, 85vw) var(--vt-y, 44px));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 85vw) var(--vt-y, 44px));
+  }
+}
+
+html[data-vt='route']::view-transition-old(root) {
+  animation: vt-route-out 0.18s ease-out both;
+}
+
+html[data-vt='route']::view-transition-new(root) {
+  animation: vt-route-in 0.24s ease-out both;
+}
+
+@keyframes vt-route-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-route-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vt-tour-atlas {
+  view-transition-name: tour-atlas-stage;
+}
+
+::view-transition-group(tour-atlas-stage) {
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 2. CSS Scroll-Driven Animations (Compositor-thread, zero JS) */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 80;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--accent), var(--gold), var(--accent));
+  transform-origin: 0% 50%;
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress-bar {
+    opacity: 0.95;
+    animation: reading-scroll-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  @keyframes reading-scroll-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .timeline-item {
+    animation: timeline-card-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 22%;
+  }
+
+  @keyframes timeline-card-reveal {
+    from {
+      opacity: 0.15;
+      transform: translateY(18px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+/* 3. 3D Tactile Vinyl Album Cards */
+.album-grid {
+  perspective: 1100px;
+}
+
+.album-card-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease,
+    box-shadow 0.22s ease;
+  will-change: transform;
+}
+
+.album-card-3d:hover {
+  box-shadow:
+    0 12px 30px color-mix(in srgb, var(--ink) 10%, transparent),
+    0 2px 8px color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.album-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--glare-x, 50%) var(--glare-y, 20%),
+    color-mix(in srgb, var(--gold) 18%, rgba(255, 255, 255, 0.22)),
+    transparent 65%
+  );
+  transition: opacity 0.25s ease;
+}
+
+.album-card-3d:hover .album-glare {
+  opacity: 1;
+}
+
+.vinyl-sleeve-btn {
+  position: relative;
+  width: 64px;
+  height: 52px;
+  padding: 0;
+  margin-right: 4px;
+  border: none;
+  background: transparent;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: visible;
+}
+
+.vinyl-disc-svg {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 48px;
+  height: 48px;
+  z-index: 1;
+  transform: translateX(0) rotate(0deg);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.24));
+}
+
+.album-card-3d:hover .vinyl-disc-svg,
+.vinyl-sleeve-btn:focus-visible .vinyl-disc-svg {
+  transform: translateX(15px);
+  animation: vinyl-spin-33 5.5s linear 0.12s infinite;
+}
+
+@keyframes vinyl-spin-33 {
+  from {
+    transform: translateX(15px) rotate(0deg);
+  }
+  to {
+    transform: translateX(15px) rotate(360deg);
+  }
+}
+
+.vinyl-jacket-cover {
+  position: relative;
+  z-index: 2;
+  width: 48px;
+  height: 50px;
+  border-radius: 5px;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.album-card-3d:hover .vinyl-jacket-cover,
+.vinyl-sleeve-btn:focus-visible .vinyl-jacket-cover {
+  transform: translateX(-3px) rotate(-2deg);
+}
+
+.vinyl-jacket-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+
+.vinyl-jacket-year {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.vinyl-jacket-no {
+  font-size: 0.62rem;
+  color: var(--ink-muted);
+  line-height: 1;
+}
+
+/* 4. 3D Orthographic Tour Globe & Flat/3D Switch */
+.map-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 2px;
+  gap: 2px;
+}
+
+.map-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.24rem 0.58rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.77rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.map-mode-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--ink);
+}
+
+.map-mode-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.globe3d-wrap {
+  position: relative;
+  width: 100%;
+  background: radial-gradient(
+    circle at 50% 48%,
+    color-mix(in srgb, var(--bg-elevated) 86%, var(--bg)),
+    var(--bg-subtle)
+  );
+  cursor: grab;
+  touch-action: none;
+}
+
+.globe3d-wrap.is-dragging {
+  cursor: grabbing;
+}
+
+.globe3d-canvas {
+  display: block;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.globe3d-hud-top {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.7rem;
+  right: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.globe3d-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+  background: color-mix(in srgb, var(--bg-elevated) 86%, transparent);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+}
+
+.globe3d-hud-bottom {
+  position: absolute;
+  left: 0.7rem;
+  bottom: 0.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  max-width: calc(100% - 11rem);
+}
+
+.globe3d-mini-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.24rem 0.56rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--ink-secondary);
+  font-size: 0.73rem;
+  transition: all 0.15s ease;
+}
+
+.globe3d-mini-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 5. Collaboration Constellation Graph */
+.collab-stage {
+  position: relative;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--bg-elevated) 92%, var(--bg)),
+    var(--bg-subtle)
+  );
+  overflow: hidden;
+  user-select: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.collab-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.collab-canvas {
+  display: block;
+  width: 100%;
+}
+
+.map-legend-dot.is-ok {
+  background: var(--ok);
+}
+
+/* 6. Local Canvas PNG Listening Report Card Generator */
+.poster-gen-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 410px);
+  gap: 1.4rem;
+  align-items: start;
+}
+
+.poster-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.poster-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.poster-field .input-box {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.poster-preview-wrap {
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 0.55rem;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.poster-preview-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.poster-status-note {
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .starlight-particle,
   .support-banner--celebrating,
   .map-arc-flow,
-  .map-pulse-ring {
+  .map-pulse-ring,
+  .vinyl-disc-svg,
+  .timeline-item,
+  .scroll-progress-bar {
     animation: none !important;
+  }
+  .album-card-3d {
+    transform: none !important;
   }
   .starlight-stage {
     display: none;

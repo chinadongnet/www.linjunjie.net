@@ -20,6 +20,7 @@ interface ToursSectionProps {
   initialTourId?: string;
   initialQuery?: string;
   initialFocusPreset?: MapFocusPresetId;
+  initialViewMode?: 'flat' | 'globe';
   initialShowAllTours?: boolean;
   navNonce?: number;
   t: (text: string) => string;
@@ -35,6 +36,7 @@ export function ToursSection({
   initialTourId,
   initialQuery = '',
   initialFocusPreset = 'world',
+  initialViewMode = 'flat',
   initialShowAllTours = false,
   navNonce = 0,
   t
@@ -250,6 +252,7 @@ export function ToursSection({
             selectedCity={selectedMapCity}
             onSelectCity={setSelectedMapCity}
             initialFocusPreset={initialFocusPreset}
+            initialViewMode={initialViewMode}
             includeOtherConcerts={searchAllTours ? includeOtherOnMap : false}
             onToggleIncludeOther={
               searchAllTours ? () => setIncludeOtherOnMap((prev) => !prev) : undefined

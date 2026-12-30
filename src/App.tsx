@@ -15,27 +15,36 @@ import {
   ShieldCheck,
   Star,
   Sun,
-  Type
+  Type,
+  Volume2,
+  VolumeX
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { AwardsSection } from './components/AwardsSection';
 import { BriefsSection } from './components/BriefsSection';
 import { ComplianceSection } from './components/ComplianceSection';
 import { DiscographySection } from './components/DiscographySection';
 import { LibrarySection } from './components/LibrarySection';
 import { OverviewSection } from './components/OverviewSection';
-import { SearchModal } from './components/SearchModal';
+import { type PaletteCommand, SearchModal } from './components/SearchModal';
 import { SongwritingSection } from './components/SongwritingSection';
 import { TimelineSection } from './components/TimelineSection';
 import { ToursSection } from './components/ToursSection';
-import { TracksSection } from './components/TracksSection';
+import { buildUnifiedTracks, TracksSection } from './components/TracksSection';
 import { SITE_META } from './data/profile';
 import { CITY_COORDS, MACRO_REGIONS, type MapFocusPresetId } from './data/tourGeo';
 import { useGithubStats } from './hooks/useGithubStats';
 import { useLocalArchive } from './hooks/useLocalArchive';
 import type { FontScale, RouteId, ThemeMode } from './types/archive';
 import type { SearchHit } from './utils/searchEngine';
+import { playSoundFx } from './utils/soundFx';
 import { formatScript } from './utils/textNormalize';
+import { runViewTransition } from './utils/viewTransitions';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 const VALID_ROUTES: RouteId[] = [
   'overview',
@@ -148,6 +157,7 @@ export function App() {
     setTheme,
     setFontScale,
     setScriptMode,
+    setSoundEnabled,
     importJson,
     clearProgress
   } = useLocalArchive();
@@ -159,8 +169,11 @@ export function App() {
   const [focusTargetId, setFocusTargetId] = useState<string | undefined>(undefined);
   const [sectionSeedQuery, setSectionSeedQuery] = useState('');
   const [tourMapPreset, setTourMapPreset] = useState<MapFocusPresetId>('world');
+  const [tourViewMode, setTourViewMode] = useState<'flat' | 'globe'>('flat');
   const [tourShowAllSeed, setTourShowAllSeed] = useState(false);
   const [tourNavNonce, setTourNavNonce] = useState(0);
+  const [deferredInstallPrompt, setDeferredInstallPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
 
   const t = useCallback((text: string) => formatScript(text, state.scriptMode), [state.scriptMode]);
 
@@ -187,6 +200,22 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+  }, []);
+
+  const handleInstallPwa = useCallback(async () => {
+    if (!deferredInstallPrompt) return;
+    await deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    setDeferredInstallPrompt(null);
+  }, [deferredInstallPrompt]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -198,23 +227,27 @@ export function App() {
   }, []);
 
   const navigate = useCallback((nextRoute: RouteId, targetId?: string, seedQuery = '') => {
-    setRoute(nextRoute);
-    setFocusTargetId(targetId);
-    setSectionSeedQuery(seedQuery);
-    if (nextRoute === 'tours') {
-      setTourMapPreset('world');
-      setTourShowAllSeed(Boolean(!targetId && seedQuery));
-      setTourNavNonce((n) => n + 1);
-    }
-    const targetHash = `#/${nextRoute}`;
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
-    }
+    const apply = () => {
+      setRoute(nextRoute);
+      setFocusTargetId(targetId);
+      setSectionSeedQuery(seedQuery);
+      if (nextRoute === 'tours') {
+        setTourMapPreset('world');
+        setTourViewMode('flat');
+        setTourShowAllSeed(Boolean(!targetId && seedQuery));
+        setTourNavNonce((n) => n + 1);
+      }
+      const targetHash = `#/${nextRoute}`;
+      if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      }
+    };
+    runViewTransition(apply, { kind: 'route' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const handleOpenTourMap = useCallback(
-    (opts?: { city?: string; focusPreset?: MapFocusPresetId }) => {
+    (opts?: { city?: string; focusPreset?: MapFocusPresetId; viewMode?: 'flat' | 'globe' }) => {
       const city = opts?.city ?? '';
       let preset: MapFocusPresetId = opts?.focusPreset ?? 'world';
       if (city && !opts?.focusPreset) {
@@ -224,18 +257,38 @@ export function App() {
           if (macro) preset = macro.focusPreset;
         }
       }
-      setRoute('tours');
-      setFocusTargetId(undefined);
-      setSectionSeedQuery(city);
-      setTourMapPreset(preset);
-      setTourShowAllSeed(true);
-      setTourNavNonce((n) => n + 1);
-      if (window.location.hash !== '#/tours') {
-        window.location.hash = '#/tours';
-      }
+      const apply = () => {
+        setRoute('tours');
+        setFocusTargetId(undefined);
+        setSectionSeedQuery(city);
+        setTourMapPreset(preset);
+        setTourViewMode(opts?.viewMode ?? 'flat');
+        setTourShowAllSeed(true);
+        setTourNavNonce((n) => n + 1);
+        if (window.location.hash !== '#/tours') {
+          window.location.hash = '#/tours';
+        }
+      };
+      runViewTransition(apply, { kind: 'route' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     []
+  );
+
+  const handleToggleListenedWithFx = useCallback(
+    (trackId: string) => {
+      playSoundFx('check');
+      toggleListened(trackId);
+    },
+    [toggleListened]
+  );
+
+  const handleToggleFavoriteWithFx = useCallback(
+    (trackId: string) => {
+      playSoundFx('favorite');
+      toggleFavorite(trackId);
+    },
+    [toggleFavorite]
   );
 
   const handleSelectSearchHit = useCallback(
@@ -245,23 +298,125 @@ export function App() {
     [navigate]
   );
 
-  const cycleTheme = () => {
-    const order: ThemeMode[] = ['paper', 'night', 'minimal'];
-    const next = order[(order.indexOf(state.theme) + 1) % order.length];
-    setTheme(next);
-  };
+  const cycleTheme = useCallback(
+    (e?: ReactMouseEvent<HTMLButtonElement>) => {
+      const order: ThemeMode[] = ['paper', 'night', 'minimal'];
+      const next = order[(order.indexOf(state.theme) + 1) % order.length];
+      const origin = e
+        ? { x: e.clientX || window.innerWidth - 80, y: e.clientY || 44 }
+        : { x: window.innerWidth - 80, y: 44 };
+      playSoundFx('theme');
+      runViewTransition(
+        () => {
+          document.documentElement.setAttribute('data-theme', next);
+          setTheme(next);
+        },
+        { kind: 'theme', origin }
+      );
+    },
+    [state.theme, setTheme]
+  );
 
-  const cycleFont = () => {
+  const cycleFont = useCallback(() => {
     const order: FontScale[] = ['sm', 'md', 'lg'];
     const next = order[(order.indexOf(state.fontScale) + 1) % order.length];
     setFontScale(next);
-  };
+  }, [state.fontScale, setFontScale]);
+
+  const toggleSound = useCallback(() => {
+    const next = !state.soundEnabled;
+    setSoundEnabled(next);
+    if (next) playSoundFx('star', true);
+  }, [state.soundEnabled, setSoundEnabled]);
 
   const themeLabel =
     state.theme === 'paper' ? '纸本' : state.theme === 'night' ? '夜读' : '极简';
 
+  const paletteCommands = useMemo<PaletteCommand[]>(() => {
+    const pickRandomUnlistened = () => {
+      const all = buildUnifiedTracks();
+      const listenedSet = new Set(state.listenedIds);
+      const pool = all.filter((tr) => !listenedSet.has(tr.id));
+      const candidates = pool.length > 0 ? pool : all;
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      if (chosen) {
+        playSoundFx('star');
+        navigate('tracks', chosen.id, chosen.title);
+      }
+    };
+    return [
+      {
+        id: 'cmd-random-track',
+        label: '随机推荐一首未听曲目（听歌盲盒）',
+        subtitle: '从 310 首编目曲目中随机抽取一首你尚未打卡的作品',
+        keywords: 'suiji random manghe blindbox 随机 盲盒 未听 推荐 抽歌',
+        badge: '盲盒',
+        action: pickRandomUnlistened
+      },
+      {
+        id: 'cmd-globe-3d',
+        label: '打开 3D 可旋转巡演地球仪',
+        subtitle: '切换至巡演年表 3D 正射投影地球仪，自由拨动查看五大洲 233 场足迹',
+        keywords: '3d globe diqiuyi 地球 地球仪 巡演 地图 map',
+        badge: '3D 地球',
+        action: () => handleOpenTourMap({ viewMode: 'globe' })
+      },
+      {
+        id: 'cmd-collab-graph',
+        label: '探索华语乐坛协作关系星图',
+        subtitle: '交互式力导向星图：浏览 146 首为他人创作与历年演唱会同台嘉宾',
+        keywords: 'collab xingtu guanxi 星图 协作 关系 为他人创作 嘉宾',
+        badge: '星图',
+        action: () => navigate('songwriting')
+      },
+      {
+        id: 'cmd-poster-png',
+        label: '生成我的黑胶听歌档案卡（PNG 海报）',
+        subtitle: '基于本地听歌进度即时绘制复古黑胶海报，支持一键下载或复制',
+        keywords: 'poster card png haibao 海报 卡片 听歌 报告 导出',
+        badge: 'PNG',
+        action: () => navigate('library')
+      },
+      {
+        id: 'cmd-cycle-theme',
+        label: `切换阅读主题（当前：${themeLabel}）`,
+        subtitle: '圆形波纹平滑切换 典藏纸本 / 玄墨夜读 / 纯白极简',
+        keywords: 'theme dark night paper zhuti 主题 夜读 纸本 极简 暗色',
+        badge: themeLabel,
+        action: () => cycleTheme()
+      },
+      {
+        id: 'cmd-toggle-script',
+        label: `切换简体 / 繁体显示（当前：${state.scriptMode === 'hans' ? '简体' : '繁體'}）`,
+        subtitle: '全局切换站内简体中文与繁体中文展示',
+        keywords: 'script fantizi jianfan 简繁 繁体 简体',
+        badge: state.scriptMode === 'hans' ? '简→繁' : '繁→简',
+        action: () => setScriptMode(state.scriptMode === 'hans' ? 'hant' : 'hans')
+      },
+      {
+        id: 'cmd-toggle-sound',
+        label: state.soundEnabled ? '关闭典藏钢琴微声效' : '开启典藏钢琴微声效（Web Audio）',
+        subtitle: '纯浏览器实时合成五声音阶泛音，零外部音频文件',
+        keywords: 'sound audio sfx 声效 音效 静音 钢琴',
+        badge: state.soundEnabled ? '已开启' : '静音中',
+        action: toggleSound
+      }
+    ];
+  }, [
+    state.listenedIds,
+    state.scriptMode,
+    state.soundEnabled,
+    themeLabel,
+    navigate,
+    handleOpenTourMap,
+    cycleTheme,
+    setScriptMode,
+    toggleSound
+  ]);
+
   return (
     <div className="app-shell">
+      <div className="scroll-progress-bar" aria-hidden="true" />
       <div className="compliance-ribbon">
         <div className="container compliance-ribbon-inner">
           <span>
@@ -352,8 +507,8 @@ export function App() {
                 <button
                   type="button"
                   className="control-btn"
-                  onClick={cycleTheme}
-                  title={t('切换阅读主题：纸本 / 夜读 / 极简')}
+                  onClick={(e) => cycleTheme(e)}
+                  title={t('切换阅读主题：纸本 / 夜读 / 极简（波纹过渡）')}
                 >
                   {state.theme === 'night' ? <Moon size={14} /> : <Sun size={14} />}
                   <span>{t(themeLabel)}</span>
@@ -376,6 +531,19 @@ export function App() {
                   title={t('切换简体 / 繁体显示')}
                 >
                   {state.scriptMode === 'hans' ? '简/繁' : '繁/簡'}
+                </button>
+                <button
+                  type="button"
+                  className={`control-btn${state.soundEnabled ? ' active' : ''}`}
+                  onClick={toggleSound}
+                  title={t(
+                    state.soundEnabled
+                      ? '典藏钢琴微声效：已开启（点击静音）'
+                      : '典藏钢琴微声效：默认静音（点击开启 Web Audio 合成声效）'
+                  )}
+                  aria-label={t(state.soundEnabled ? '关闭微声效' : '开启微声效')}
+                >
+                  {state.soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
                 </button>
               </div>
             </div>
@@ -421,9 +589,9 @@ export function App() {
             <DiscographySection
               listenedIds={state.listenedIds}
               favoriteIds={state.favoriteIds}
-              onToggleListened={toggleListened}
+              onToggleListened={handleToggleListenedWithFx}
               onMarkManyListened={markManyListened}
-              onToggleFavorite={toggleFavorite}
+              onToggleFavorite={handleToggleFavoriteWithFx}
               initialFocusId={focusTargetId}
               t={t}
             />
@@ -433,8 +601,8 @@ export function App() {
               key={sectionSeedQuery || 'tracks-default'}
               listenedIds={state.listenedIds}
               favoriteIds={state.favoriteIds}
-              onToggleListened={toggleListened}
-              onToggleFavorite={toggleFavorite}
+              onToggleListened={handleToggleListenedWithFx}
+              onToggleFavorite={handleToggleFavoriteWithFx}
               initialQuery={sectionSeedQuery}
               t={t}
             />
@@ -443,6 +611,7 @@ export function App() {
             <SongwritingSection
               key={sectionSeedQuery || 'songwriting-default'}
               initialQuery={sectionSeedQuery}
+              onJumpToTourGuest={(artistKey) => navigate('tours', undefined, artistKey)}
               t={t}
             />
           )}
@@ -451,6 +620,7 @@ export function App() {
               initialTourId={focusTargetId}
               initialQuery={sectionSeedQuery}
               initialFocusPreset={tourMapPreset}
+              initialViewMode={tourViewMode}
               initialShowAllTours={tourShowAllSeed}
               navNonce={tourNavNonce}
               t={t}
@@ -468,10 +638,12 @@ export function App() {
           {route === 'library' && (
             <LibrarySection
               state={state}
-              onToggleFavorite={toggleFavorite}
+              onToggleFavorite={handleToggleFavoriteWithFx}
               onSetNote={setNote}
               onImportJson={importJson}
               onClearProgress={clearProgress}
+              canInstallPwa={Boolean(deferredInstallPrompt)}
+              onInstallPwa={handleInstallPwa}
               t={t}
             />
           )}
@@ -560,6 +732,7 @@ export function App() {
       <SearchModal
         open={searchOpen}
         initialQuery={modalSeedQuery}
+        commands={paletteCommands}
         onClose={() => {
           setSearchOpen(false);
           setModalSeedQuery('');

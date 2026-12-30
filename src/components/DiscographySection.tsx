@@ -19,6 +19,7 @@ import {
 } from '../data/singles';
 import type { EraId, OtherRelease, StandaloneSingle, StudioAlbum } from '../types/archive';
 import { buildLicensedSearchLinks } from '../utils/platformLinks';
+import { playSoundFx } from '../utils/soundFx';
 import { normalizeForSearch } from '../utils/textNormalize';
 
 interface DiscographySectionProps {
@@ -249,56 +250,65 @@ export function DiscographySection({
             const links = buildLicensedSearchLinks(album.title);
 
             return (
-              <article key={album.id} className="album-card">
+              <article
+                key={album.id}
+                className="album-card album-card-3d"
+                onPointerMove={(e) => {
+                  if (e.pointerType !== 'mouse') return;
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const px = (e.clientX - rect.left) / rect.width;
+                  const py = (e.clientY - rect.top) / rect.height;
+                  e.currentTarget.style.setProperty('--tilt-y', `${((px - 0.5) * 7.5).toFixed(2)}deg`);
+                  e.currentTarget.style.setProperty('--tilt-x', `${((0.5 - py) * 6.5).toFixed(2)}deg`);
+                  e.currentTarget.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
+                  e.currentTarget.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
+                }}
+                onPointerLeave={(e) => {
+                  e.currentTarget.style.removeProperty('--tilt-x');
+                  e.currentTarget.style.removeProperty('--tilt-y');
+                  e.currentTarget.style.removeProperty('--glare-x');
+                  e.currentTarget.style.removeProperty('--glare-y');
+                }}
+              >
+                <div className="album-glare" aria-hidden="true" />
                 <div className="album-plate">
                   <div className="album-stripe" style={{ backgroundColor: album.accentHue }} />
-                  <div style={{ paddingLeft: '0.35rem' }}>
+                  <div style={{ paddingLeft: '0.35rem', minWidth: 0 }}>
                     <div className="album-catalog-no font-mono">
                       {album.catalogNo} · {album.releaseDate}
                     </div>
                     <h2 className="album-title font-serif">《{t(album.title)}》</h2>
                     <div className="album-en">{album.englishTitle}</div>
                   </div>
-                  <svg viewBox="0 0 64 64" className="album-vinyl-glyph" aria-hidden="true">
-                    <circle
-                      cx="32"
-                      cy="32"
-                      r="29"
-                      fill="none"
-                      stroke={album.accentHue}
-                      strokeWidth="1.5"
-                      opacity="0.7"
-                    />
-                    <circle
-                      cx="32"
-                      cy="32"
-                      r="22"
-                      fill="none"
-                      stroke="var(--border-strong)"
-                      strokeWidth="1"
-                      strokeDasharray="3 3"
-                    />
-                    <circle
-                      cx="32"
-                      cy="32"
-                      r="14"
-                      fill="none"
-                      stroke={album.accentHue}
-                      strokeWidth="1.2"
-                      opacity="0.85"
-                    />
-                    <circle cx="32" cy="32" r="4.5" fill={album.accentHue} />
-                    <text
-                      x="32"
-                      y="54"
-                      textAnchor="middle"
-                      fontSize="8"
-                      fill="var(--ink-muted)"
-                      className="font-mono"
+                  <button
+                    type="button"
+                    className="vinyl-sleeve-btn"
+                    onClick={() => {
+                      playSoundFx('vinyl');
+                      setActiveModalAlbum(album);
+                    }}
+                    title={t(`抽拉黑胶查看《${album.title}》完整曲目`)}
+                    aria-label={t(`查看《${album.title}》完整曲目`)}
+                  >
+                    <svg viewBox="0 0 64 64" className="vinyl-disc-svg" aria-hidden="true">
+                      <circle cx="32" cy="32" r="30" fill="#181715" stroke="var(--border-strong)" strokeWidth="1" />
+                      <circle cx="32" cy="32" r="25" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="0.7" />
+                      <circle cx="32" cy="32" r="20.5" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.65" />
+                      <circle cx="32" cy="32" r="16" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="0.7" strokeDasharray="8 6" />
+                      <path d="M32 32 L54 14 A30 30 0 0 1 60 28 Z" fill="rgba(255,255,255,0.08)" />
+                      <circle cx="32" cy="32" r="11" fill={album.accentHue} />
+                      <circle cx="32" cy="32" r="8.2" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="0.6" />
+                      <circle cx="32" cy="32" r="2.6" fill="#f8f4ec" />
+                    </svg>
+                    <span
+                      className="vinyl-jacket-cover font-mono"
+                      style={{ borderColor: album.accentHue }}
                     >
-                      {album.year}
-                    </text>
-                  </svg>
+                      <span className="vinyl-jacket-bar" style={{ backgroundColor: album.accentHue }} />
+                      <span className="vinyl-jacket-year">{album.year}</span>
+                      <span className="vinyl-jacket-no">№{String(album.order).padStart(2, '0')}</span>
+                    </span>
+                  </button>
                 </div>
 
                 <div className="album-body">
@@ -352,7 +362,10 @@ export function DiscographySection({
                     <button
                       type="button"
                       className="btn btn-sm btn-primary"
-                      onClick={() => setActiveModalAlbum(album)}
+                      onClick={() => {
+                        playSoundFx('vinyl');
+                        setActiveModalAlbum(album);
+                      }}
                     >
                       {t('查看完整曲目与正版入口')}
                     </button>

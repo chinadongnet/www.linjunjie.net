@@ -12,6 +12,7 @@ import { SONGWRITING_CREDITS } from '../data/songwriting';
 import { TIMELINE_EVENTS } from '../data/timeline';
 import { CONCERT_TOURS, GUEST_APPEARANCES, OTHER_CONCERTS } from '../data/tours';
 import type { RouteId } from '../types/archive';
+import { buildPinyinInitials } from './pinyinInitials';
 import { normalizeForSearch } from './textNormalize';
 
 export interface SearchHit {
@@ -27,13 +28,16 @@ export interface SearchHit {
 
 interface IndexedEntry extends SearchHit {
   haystack: string;
+  titleNorm: string;
+  pinyinTitle: string;
+  pinyinAll: string;
 }
 
 let cachedIndex: IndexedEntry[] | null = null;
 
 function buildIndex(): IndexedEntry[] {
   if (cachedIndex) return cachedIndex;
-  const entries: IndexedEntry[] = [];
+  const entries: (SearchHit & { haystack: string })[] = [];
 
   for (const album of STUDIO_ALBUMS) {
     entries.push({
@@ -253,8 +257,15 @@ function buildIndex(): IndexedEntry[] {
     });
   }
 
-  cachedIndex = entries;
-  return entries;
+  const finalized = entries.map((e) => {
+    const titleNorm = normalizeForSearch(e.title);
+    const pinyinTitle = buildPinyinInitials(e.title);
+    const pinyinAll = `${pinyinTitle} ${buildPinyinInitials(e.subtitle)}`;
+    return { ...e, titleNorm, pinyinTitle, pinyinAll };
+  });
+
+  cachedIndex = finalized;
+  return finalized;
 }
 
 export function searchArchive(rawQuery: string, limit = 45): SearchHit[] {
@@ -263,12 +274,32 @@ export function searchArchive(rawQuery: string, limit = 45): SearchHit[] {
   const terms = q.split(' ').filter(Boolean);
   const index = buildIndex();
 
-  const matches: SearchHit[] = [];
+  const scored: { entry: IndexedEntry; score: number }[] = [];
   for (const entry of index) {
-    if (terms.every((t) => entry.haystack.includes(t))) {
-      matches.push(entry);
-      if (matches.length >= limit) break;
+    let totalScore = 0;
+    let allMatched = true;
+    for (const term of terms) {
+      const isAsciiPinyin = /^[a-z]{2,}$/.test(term);
+      if (entry.titleNorm === term) {
+        totalScore += 120;
+      } else if (entry.titleNorm.includes(term)) {
+        totalScore += 65;
+      } else if (isAsciiPinyin && entry.pinyinTitle.split(' ').some((w) => w === term || w.startsWith(term))) {
+        totalScore += 55;
+      } else if (entry.haystack.includes(term)) {
+        totalScore += 25;
+      } else if (isAsciiPinyin && entry.pinyinAll.includes(term)) {
+        totalScore += 15;
+      } else {
+        allMatched = false;
+        break;
+      }
+    }
+    if (allMatched) {
+      scored.push({ entry, score: totalScore });
     }
   }
-  return matches;
+
+  scored.sort((a, b) => b.score - a.score || (b.entry.year ?? 0) - (a.entry.year ?? 0));
+  return scored.slice(0, limit).map((s) => s.entry);
 }

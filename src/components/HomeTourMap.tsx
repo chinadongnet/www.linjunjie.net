@@ -1,4 +1,4 @@
-import { ArrowRight, Compass, Globe } from 'lucide-react';
+import { ArrowRight, Compass, Globe, Globe2, Map as MapIcon } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   aggregateTourStopsGeo,
@@ -15,6 +15,8 @@ import {
   MAP_VIEW_WIDTH,
   WORLD_LAND_PATH
 } from '../data/worldMapGeo';
+import { playSoundFx } from '../utils/soundFx';
+import { TourGlobe3D } from './TourGlobe3D';
 
 interface HomeTourMapProps {
   onSelectCity: (city: string) => void;
@@ -75,6 +77,7 @@ export function HomeTourMap({
 }: HomeTourMapProps) {
   const [hoveredCity, setHoveredCity] = useState<string | null>(null);
   const [hoveredRegion, setHoveredRegion] = useState<MacroRegionId | null>(null);
+  const [viewMode, setViewMode] = useState<'flat' | 'globe'>('flat');
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   const { geo, totalShows } = useMemo(() => {
@@ -188,13 +191,49 @@ export function HomeTourMap({
           </p>
         </div>
 
-        <button type="button" className="btn btn-sm btn-primary" onClick={onOpenFullMap}>
-          <span>{t('打开完整交互巡演地图')}</span>
-          <ArrowRight size={14} />
-        </button>
+        <div className="tour-map-actions">
+          <div className="map-mode-switch" role="group" aria-label={t('切换平面地图或 3D 地球仪')}>
+            <button
+              type="button"
+              className={`map-mode-btn${viewMode === 'flat' ? ' active' : ''}`}
+              onClick={() => {
+                setViewMode('flat');
+                playSoundFx('nav');
+              }}
+            >
+              <MapIcon size={13} />
+              <span>{t('平面')}</span>
+            </button>
+            <button
+              type="button"
+              className={`map-mode-btn${viewMode === 'globe' ? ' active' : ''}`}
+              onClick={() => {
+                setViewMode('globe');
+                playSoundFx('nav');
+              }}
+            >
+              <Globe2 size={13} />
+              <span>{t('3D 地球')}</span>
+            </button>
+          </div>
+          <button type="button" className="btn btn-sm btn-primary" onClick={onOpenFullMap}>
+            <span>{t('打开完整交互巡演地图')}</span>
+            <ArrowRight size={14} />
+          </button>
+        </div>
       </div>
 
-      <div className="tour-map-stage home-map-stage">
+      <div className="tour-map-stage home-map-stage vt-tour-atlas">
+        {viewMode === 'globe' ? (
+          <TourGlobe3D
+            cities={geo.cities}
+            arcs={geo.arcs}
+            onSelectCity={onSelectCity}
+            compact
+            t={t}
+          />
+        ) : (
+          <>
         <svg
           ref={svgRef}
           viewBox={`0 0 ${MAP_VIEW_WIDTH} ${MAP_VIEW_HEIGHT}`}
@@ -371,6 +410,8 @@ export function HomeTourMap({
             </div>
             <div className="map-tooltip-hint">{t('点击查看该城市全部场次 →')}</div>
           </div>
+        )}
+          </>
         )}
       </div>
 
