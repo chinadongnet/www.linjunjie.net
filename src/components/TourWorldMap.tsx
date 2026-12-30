@@ -1,7 +1,9 @@
 import {
   Compass,
   Globe,
+  Globe2,
   Layers,
+  Map as MapIcon,
   MapPin,
   Pause,
   Play,
@@ -35,6 +37,8 @@ import {
   MAP_VIEW_WIDTH,
   WORLD_LAND_PATH
 } from '../data/worldMapGeo';
+import { playSoundFx } from '../utils/soundFx';
+import { TourGlobe3D } from './TourGlobe3D';
 
 interface TourWorldMapProps {
   stops: NormalizedStopItem[];
@@ -43,6 +47,7 @@ interface TourWorldMapProps {
   selectedCity: string | null;
   onSelectCity: (city: string | null) => void;
   initialFocusPreset?: MapFocusPresetId;
+  initialViewMode?: 'flat' | 'globe';
   includeOtherConcerts?: boolean;
   onToggleIncludeOther?: () => void;
   onJumpToTable?: () => void;
@@ -93,6 +98,7 @@ export function TourWorldMap({
   selectedCity,
   onSelectCity,
   initialFocusPreset = 'world',
+  initialViewMode = 'flat',
   includeOtherConcerts = false,
   onToggleIncludeOther,
   onJumpToTable,
@@ -105,6 +111,7 @@ export function TourWorldMap({
 
   const [viewBox, setViewBox] = useState<MapViewBox>(() => presetBoxFor(initialFocusPreset));
   const [activePreset, setActivePreset] = useState<MapFocusPresetId | 'custom'>(initialFocusPreset);
+  const [viewMode, setViewMode] = useState<'flat' | 'globe'>(initialViewMode);
   const [hoveredCity, setHoveredCity] = useState<string | null>(null);
   const [showArcs, setShowArcs] = useState(true);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -197,6 +204,10 @@ export function TourWorldMap({
     setActivePreset(initialFocusPreset);
     animateViewBoxTo(presetBoxFor(initialFocusPreset));
   }, [initialFocusPreset, presetBoxFor, animateViewBoxTo]);
+
+  useEffect(() => {
+    setViewMode(initialViewMode);
+  }, [initialViewMode]);
 
   // 切换巡演或范围时停止回放
   useEffect(() => {
@@ -310,6 +321,7 @@ export function TourWorldMap({
   const handleCityClick = (city: string) => {
     if (isDragging) return;
     setIsPlaying(false);
+    playSoundFx('nav');
     onSelectCity(selectedCity === city ? null : city);
   };
 
@@ -472,7 +484,32 @@ export function TourWorldMap({
         </div>
 
         <div className="tour-map-actions">
-          {isSingleTour && playbackSequence.length > 1 && (
+          <div className="map-mode-switch" role="group" aria-label={t('切换平面地图或 3D 地球仪')}>
+            <button
+              type="button"
+              className={`map-mode-btn${viewMode === 'flat' ? ' active' : ''}`}
+              onClick={() => {
+                setViewMode('flat');
+                playSoundFx('nav');
+              }}
+            >
+              <MapIcon size={13} />
+              <span>{t('平面地图')}</span>
+            </button>
+            <button
+              type="button"
+              className={`map-mode-btn${viewMode === 'globe' ? ' active' : ''}`}
+              onClick={() => {
+                setViewMode('globe');
+                setIsPlaying(false);
+                playSoundFx('nav');
+              }}
+            >
+              <Globe2 size={13} />
+              <span>{t('3D 地球仪')}</span>
+            </button>
+          </div>
+          {viewMode === 'flat' && isSingleTour && playbackSequence.length > 1 && (
             <button
               type="button"
               className={`btn btn-sm${isPlaying ? ' btn-primary' : ''}`}
@@ -483,15 +520,17 @@ export function TourWorldMap({
               <span>{t(isPlaying ? '暂停回放' : '路线回放')}</span>
             </button>
           )}
-          <button
-            type="button"
-            className={`btn btn-sm${showArcs ? ' map-btn-active' : ''}`}
-            onClick={() => setShowArcs((prev) => !prev)}
-            title={t('显示或隐藏城市航线连线')}
-          >
-            <Sparkles size={13} />
-            <span>{t(showArcs ? '航线：开' : '航线：关')}</span>
-          </button>
+          {viewMode === 'flat' && (
+            <button
+              type="button"
+              className={`btn btn-sm${showArcs ? ' map-btn-active' : ''}`}
+              onClick={() => setShowArcs((prev) => !prev)}
+              title={t('显示或隐藏城市航线连线')}
+            >
+              <Sparkles size={13} />
+              <span>{t(showArcs ? '航线：开' : '航线：关')}</span>
+            </button>
+          )}
           {onToggleIncludeOther && (
             <button
               type="button"
@@ -506,8 +545,9 @@ export function TourWorldMap({
         </div>
       </div>
 
-      {/* 区域快速聚焦 + 缩放控制条 */}
-      <div className="tour-map-controls">
+      {/* 区域快速聚焦 + 缩放控制条（平面模式） */}
+      {viewMode === 'flat' && (
+        <div className="tour-map-controls">
         <div className="pill-bar" role="group" aria-label={t('地图区域快捷缩放')}>
           {MAP_FOCUS_PRESETS.map((preset) => (
             <button
@@ -555,13 +595,24 @@ export function TourWorldMap({
           </button>
         </div>
       </div>
+      )}
 
-      {/* 交互式矢量世界地图画布 */}
+      {/* 交互式矢量世界地图画布 / 3D 地球仪 */}
       <div
-        className={`tour-map-stage${viewBox.w < MAP_VIEW_WIDTH - 2 ? ' is-pannable' : ''}${
-          isDragging ? ' is-dragging' : ''
-        }`}
+        className={`tour-map-stage vt-tour-atlas${
+          viewMode === 'flat' && viewBox.w < MAP_VIEW_WIDTH - 2 ? ' is-pannable' : ''
+        }${isDragging ? ' is-dragging' : ''}`}
       >
+        {viewMode === 'globe' ? (
+          <TourGlobe3D
+            cities={geo.cities}
+            arcs={geo.arcs}
+            selectedCity={selectedCity}
+            onSelectCity={handleCityClick}
+            t={t}
+          />
+        ) : (
+          <>
         <svg
           ref={svgRef}
           viewBox={`${viewBox.x.toFixed(1)} ${viewBox.y.toFixed(1)} ${viewBox.w.toFixed(1)} ${viewBox.h.toFixed(1)}`}
@@ -842,6 +893,8 @@ export function TourWorldMap({
               {t(selectedCity === hoveredNode.city ? '再次点击取消筛选' : '点击固定查看并筛选下方场次')}
             </div>
           </div>
+        )}
+          </>
         )}
       </div>
 

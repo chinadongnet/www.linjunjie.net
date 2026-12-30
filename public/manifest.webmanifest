@@ -1,0 +1,36 @@
+{
+  "name": "林俊杰音乐文字档案 · www.linjunjie.net",
+  "short_name": "JJ 音乐档案",
+  "description": "非官方纯文字音乐资料整理站（2003—2026）：15张录音室专辑、310首曲目、146首幕后创作、233场世界巡演地图与本地听歌打卡，支持离线查阅。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f4ec",
+  "theme_color": "#9f3e2b",
+  "lang": "zh-Hans",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "巡演交互地图",
+      "short_name": "巡演地图",
+      "url": "/#/tours"
+    },
+    {
+      "name": "15 张录音室专辑",
+      "short_name": "专辑全集",
+      "url": "/#/discography"
+    },
+    {
+      "name": "本地听歌清单与海报卡",
+      "short_name": "本地清单",
+      "url": "/#/library"
+    }
+  ]
+}

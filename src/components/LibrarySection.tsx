@@ -1,7 +1,8 @@
-import { Download, Lock, Star, Trash2, Upload } from 'lucide-react';
+import { Download, Lock, Smartphone, Star, Trash2, Upload } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { STUDIO_ALBUMS } from '../data/discography';
 import type { LocalArchiveState } from '../hooks/useLocalArchive';
+import { ListeningCardGenerator } from './ListeningCardGenerator';
 import { buildUnifiedTracks } from './TracksSection';
 
 interface LibrarySectionProps {
@@ -10,6 +11,8 @@ interface LibrarySectionProps {
   onSetNote: (id: string, note: string) => void;
   onImportJson: (raw: string) => { ok: boolean; message: string };
   onClearProgress: () => void;
+  canInstallPwa?: boolean;
+  onInstallPwa?: () => void;
   t: (text: string) => string;
 }
 
@@ -19,6 +22,8 @@ export function LibrarySection({
   onSetNote,
   onImportJson,
   onClearProgress,
+  canInstallPwa = false,
+  onInstallPwa,
   t
 }: LibrarySectionProps) {
   const allTracks = useMemo(() => buildUnifiedTracks(), []);
@@ -120,6 +125,11 @@ export function LibrarySection({
           >
             <Upload size={15} /> {t('从 JSON 恢复备份')}
           </button>
+          {canInstallPwa && onInstallPwa && (
+            <button type="button" className="btn" onClick={onInstallPwa}>
+              <Smartphone size={15} /> {t('安装离线 PWA 应用')}
+            </button>
+          )}
           <input
             ref={fileInputRef}
             type="file"
@@ -267,6 +277,8 @@ export function LibrarySection({
           )}
         </section>
       </div>
+
+      <ListeningCardGenerator state={state} t={t} />
     </div>
   );
 }

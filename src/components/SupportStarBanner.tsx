@@ -10,6 +10,7 @@ import {
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { SITE_META } from '../data/profile';
 import type { LiveGithubStats } from '../hooks/useGithubStats';
+import { playSoundFx } from '../utils/soundFx';
 
 interface SupportStarBannerProps {
   githubStats: LiveGithubStats;
@@ -77,6 +78,7 @@ export function SupportStarBanner({ githubStats, t }: SupportStarBannerProps) {
   const handleLightUpStar = useCallback(() => {
     burstSeq.current += 1;
     const seq = burstSeq.current;
+    playSoundFx('star');
 
     setCheerCount((prev) => {
       const next = prev + 1;
