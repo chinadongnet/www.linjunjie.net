@@ -120,8 +120,10 @@ function loadAllArchiveData() {
         title: tr.title,
         englishTitle: tr.englishTitle,
         albumTitle: album.title,
+        sourceDisplay: `《${album.title}》`,
         year: album.year,
-        featuring: tr.featuring
+        featuring: tr.featuring,
+        isStandalone: false
       });
       unifiedTracks.push({
         id: tr.id,
@@ -138,6 +140,18 @@ function loadAllArchiveData() {
   }
 
   for (const sg of STANDALONE_SINGLES) {
+    if (!trackById.has(sg.id)) {
+      const label = sg.albumNote === '非专辑单曲' ? '非专辑单曲' : sg.albumNote;
+      trackById.set(sg.id, {
+        title: sg.title,
+        englishTitle: '',
+        albumTitle: label,
+        sourceDisplay: label,
+        year: sg.year,
+        featuring: sg.featuring,
+        isStandalone: true
+      });
+    }
     const normTitle = normalizeForSearch(sg.title);
     if (albumTitleSet.has(normTitle) && !sg.albumNote.includes('非专辑')) {
       continue;
@@ -172,11 +186,15 @@ function loadAllArchiveData() {
 
   const enrichedTheoryProfiles = TRACK_THEORY_PROFILES.map((profile) => {
     const meta = trackById.get(profile.trackId);
+    const sourceDisplay =
+      meta?.sourceDisplay ?? (meta?.albumTitle ? `《${meta.albumTitle}》` : '');
     return {
       ...profile,
       title: meta?.title ?? profile.trackId,
       englishTitle: meta?.englishTitle ?? '',
       albumTitle: meta?.albumTitle ?? '',
+      sourceDisplay,
+      isStandalone: meta?.isStandalone ?? false,
       year: meta?.year ?? 0,
       featuring: meta?.featuring ?? ''
     };
@@ -413,8 +431,9 @@ function buildLlmsFullTxt(data) {
   lines.push(`## 7. 客观乐理元数据图谱（精选 ${stats.musicTheoryProfiles} 首跨时代代表作，零曲谱零歌词）`);
   lines.push(`- 独立网页：https://www.linjunjie.net/theory | Markdown：https://www.linjunjie.net/theory.md`);
   for (const th of TRACK_THEORY_PROFILES) {
+    const src = th.isStandalone ? `${th.year} · ${th.sourceDisplay}` : `${th.year}${th.sourceDisplay}`;
     lines.push(
-      `- 《${th.title}》（${th.year}《${th.albumTitle}》）| 原调：${th.keyLabel} | BPM：${th.bpm}（${th.timeSignature}，${th.tempoFeel}）| 音域：${th.vocalRange.low}–${th.vocalRange.high} | 通用和声：${th.harmonyFormula.name}（${th.harmonyFormula.roman}）| 编制：${th.instrumentation.join('、')}`
+      `- 《${th.title}》（${src}）| 原调：${th.keyLabel} | BPM：${th.bpm}（${th.timeSignature}，${th.tempoFeel}）| 音域：${th.vocalRange.low}–${th.vocalRange.high} | 通用和声：${th.harmonyFormula.name}（${th.harmonyFormula.roman}）| 编制：${th.instrumentation.join('、')}`
     );
   }
   lines.push('');
@@ -671,14 +690,16 @@ function buildSectionMarkdown(routeMeta, data) {
       lines.push('| 曲目 | 年份与专辑 | 原调 / 调式 | BPM / 拍号 | 人声音域 | 通用和声进行公式 | 主要乐器编制 |');
       lines.push('| --- | --- | --- | --- | --- | --- | --- |');
       for (const th of TRACK_THEORY_PROFILES) {
+        const src = th.isStandalone ? `${th.year} · ${th.sourceDisplay}` : `${th.year}${th.sourceDisplay}`;
         lines.push(
-          `| 《${escapeMdCell(th.title)}》 | ${th.year}《${escapeMdCell(th.albumTitle)}》 | ${escapeMdCell(th.keyLabel)} | ${th.bpm} BPM (${th.timeSignature}) | ${escapeMdCell(th.vocalRange.low)}–${escapeMdCell(th.vocalRange.high)} | ${escapeMdCell(th.harmonyFormula.name)} (${escapeMdCell(th.harmonyFormula.roman)}) | ${escapeMdCell(th.instrumentation.join('、'))} |`
+          `| 《${escapeMdCell(th.title)}》 | ${escapeMdCell(src)} | ${escapeMdCell(th.keyLabel)} | ${th.bpm} BPM (${th.timeSignature}) | ${escapeMdCell(th.vocalRange.low)}–${escapeMdCell(th.vocalRange.high)} | ${escapeMdCell(th.harmonyFormula.name)} (${escapeMdCell(th.harmonyFormula.roman)}) | ${escapeMdCell(th.instrumentation.join('、'))} |`
         );
       }
       lines.push('');
       lines.push('## 逐曲客观乐理笔记');
       for (const th of TRACK_THEORY_PROFILES) {
-        lines.push(`### 《${th.title}》（${th.year}《${th.albumTitle}》）`);
+        const src = th.isStandalone ? `${th.year} · ${th.sourceDisplay}` : `${th.year}${th.sourceDisplay}`;
+        lines.push(`### 《${th.title}》（${src}）`);
         lines.push(`- 调性与转调：${th.keyLabel}；${th.modulationNote}`);
         lines.push(`- 速度与律动：${th.bpm} BPM · ${th.timeSignature} · ${th.tempoFeel}`);
         lines.push(`- 人声音域跨度：${th.vocalRange.low}–${th.vocalRange.high}（${th.vocalRange.note}）`);
@@ -1561,15 +1582,15 @@ function buildStaticRouteHtml(routeMeta, data) {
     }
 
     case 'theory': {
-      const rows = TRACK_THEORY_PROFILES.map(
-        (th) =>
-          `<tr><td>《${escapeHtml(th.title)}》</td><td>${th.year}《${escapeHtml(th.albumTitle)}》</td><td>${escapeHtml(th.keyLabel)}</td><td>${th.bpm} BPM (${escapeHtml(th.timeSignature)})</td><td>${escapeHtml(th.vocalRange.low)}–${escapeHtml(th.vocalRange.high)}</td><td>${escapeHtml(th.harmonyFormula.name)}（${escapeHtml(th.harmonyFormula.roman)}）</td><td>${escapeHtml(th.instrumentation.join('、'))}</td></tr>`
-      ).join('');
+      const rows = TRACK_THEORY_PROFILES.map((th) => {
+        const src = th.isStandalone ? `${th.year} · ${th.sourceDisplay}` : `${th.year}${th.sourceDisplay}`;
+        return `<tr><td>《${escapeHtml(th.title)}》</td><td>${escapeHtml(src)}</td><td>${escapeHtml(th.keyLabel)}</td><td>${th.bpm} BPM (${escapeHtml(th.timeSignature)})</td><td>${escapeHtml(th.vocalRange.low)}–${escapeHtml(th.vocalRange.high)}</td><td>${escapeHtml(th.harmonyFormula.name)}（${escapeHtml(th.harmonyFormula.roman)}）</td><td>${escapeHtml(th.instrumentation.join('、'))}</td></tr>`;
+      }).join('');
 
-      const articles = TRACK_THEORY_PROFILES.map(
-        (th) =>
-          `<article><h3>《${escapeHtml(th.title)}》（${th.year}《${escapeHtml(th.albumTitle)}》）</h3><p>原调：${escapeHtml(th.keyLabel)} · ${th.bpm} BPM（${escapeHtml(th.timeSignature)}，${escapeHtml(th.tempoFeel)}）· 音域：${escapeHtml(th.vocalRange.low)}–${escapeHtml(th.vocalRange.high)}（${escapeHtml(th.vocalRange.note)}）</p><p>通用和声公式：${escapeHtml(th.harmonyFormula.name)}（${escapeHtml(th.harmonyFormula.roman)}；${escapeHtml(th.harmonyFormula.chordsInKey.join(' – '))}）— ${escapeHtml(th.harmonyFormula.description)}</p><p>${escapeHtml(th.theoryNote)}</p></article>`
-      ).join('');
+      const articles = TRACK_THEORY_PROFILES.map((th) => {
+        const src = th.isStandalone ? `${th.year} · ${th.sourceDisplay}` : `${th.year}${th.sourceDisplay}`;
+        return `<article><h3>《${escapeHtml(th.title)}》（${escapeHtml(src)}）</h3><p>原调：${escapeHtml(th.keyLabel)} · ${th.bpm} BPM（${escapeHtml(th.timeSignature)}，${escapeHtml(th.tempoFeel)}）· 音域：${escapeHtml(th.vocalRange.low)}–${escapeHtml(th.vocalRange.high)}（${escapeHtml(th.vocalRange.note)}）</p><p>通用和声公式：${escapeHtml(th.harmonyFormula.name)}（${escapeHtml(th.harmonyFormula.roman)}；${escapeHtml(th.harmonyFormula.chordsInKey.join(' – '))}）— ${escapeHtml(th.harmonyFormula.description)}</p><p>${escapeHtml(th.theoryNote)}</p></article>`;
+      }).join('');
 
       bodyHtml = `<h1>林俊杰代表作客观乐理元数据图谱（${TRACK_THEORY_PROFILES.length} 首）</h1>
 <p>${escapeHtml(routeMeta.description)}</p>

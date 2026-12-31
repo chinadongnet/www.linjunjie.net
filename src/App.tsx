@@ -33,6 +33,7 @@ import { SongwritingSection } from './components/SongwritingSection';
 import { TimelineSection } from './components/TimelineSection';
 import { ToursSection } from './components/ToursSection';
 import { buildUnifiedTracks, TracksSection } from './components/TracksSection';
+import { TRACK_THEORY_PROFILES } from './data/musicTheory';
 import { SITE_META } from './data/profile';
 import {
   getRouteCanonicalUrl,
@@ -359,7 +360,7 @@ export function App() {
       {
         id: 'cmd-music-theory',
         label: '浏览客观乐理元数据图谱（调性 / BPM / 音域 / 通用和声公式）',
-        subtitle: '查看 16 首代表作原调、拍号、人声音域跨度、乐器编制与抽象和弦色彩演示',
+        subtitle: `查看 ${TRACK_THEORY_PROFILES.length} 首代表作原调、拍号、人声音域跨度、乐器编制与抽象和弦色彩演示`,
         keywords: 'theory yueli bpm key yinvyu 乐理 调性 音域 拍号 和弦 和声 节拍器',
         badge: '乐理',
         action: () => navigate('theory')

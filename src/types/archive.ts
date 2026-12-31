@@ -218,7 +218,7 @@ export type HarmonyFormulaId =
 export interface TrackTheoryProfile {
   trackId: string;
   keyLabel: string;
-  keyRoot: 'C' | 'D' | 'Eb' | 'E' | 'F' | 'F#' | 'G' | 'Ab' | 'A' | 'Bb';
+  keyRoot: 'C' | 'Db' | 'D' | 'Eb' | 'E' | 'F' | 'F#' | 'G' | 'Ab' | 'A' | 'Bb' | 'B';
   mode: TheoryMode;
   modulationNote: string;
   bpm: number;
