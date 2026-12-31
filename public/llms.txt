@@ -4,7 +4,7 @@
 
 ## Machine-Readable Global Endpoints
 
-- [Full Pure-Text Encyclopedia (llms-full.txt)](https://www.linjunjie.net/llms-full.txt): 完整结构化 Markdown 事实知识库（15张录音室专辑逐曲目录、98首单曲、16首代表作乐理元数据、146首为他人创作、233场巡演概览、金曲奖全记录、演艺大事记与常见问题）
+- [Full Pure-Text Encyclopedia (llms-full.txt)](https://www.linjunjie.net/llms-full.txt): 完整结构化 Markdown 事实知识库（15张录音室专辑逐曲目录、98首单曲、38首代表作乐理元数据、146首为他人创作、233场巡演概览、金曲奖全记录、演艺大事记与常见问题）
 - [Structured Archive Dataset (archive-summary.json)](https://www.linjunjie.net/archive-summary.json): 机器可读 JSON 数据集（含统计指标、全部页面索引、专辑曲目、最新单曲、乐理参数、巡演阶段、金曲奖台账、客观简讯、出版书目与 FAQ）
 - [XML Sitemap](https://www.linjunjie.net/sitemap.xml): 全站 11 个独立静态页面与数据端点索引地图
 
@@ -14,7 +14,7 @@
 - 其他正式发行：19 张（现场实录 / 精选 / EP / 影音专辑）
 - 独立与合作单曲：98 首（含 2026 年最新发行）
 - 《梦想的声音》改编现场曲目：37 首（跨专辑/单曲去重全曲目共 310 首）
-- 客观乐理元数据样本：16 首代表作（原调、BPM、拍号、人声音域、乐器编制、通用和声公式，零曲谱零歌词）
+- 客观乐理元数据样本：38 首代表作（原调、BPM、拍号、人声音域、乐器编制、通用和声公式，零曲谱零歌词）
 - 为他人创作与制作曲目：146 首（全生涯公开音乐创作总数 378 首）
 - 世界巡回演唱会：6 大系列（7 阶段）共 233 场逐场明细，另录 39 场专场/音乐节与 39 次嘉宾记录
 - 公开奖项与提名台账：482 条（含台湾金曲奖 4 胜 / 22 入围及 2026 年最新纪录）

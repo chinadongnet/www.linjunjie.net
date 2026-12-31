@@ -90,6 +90,7 @@ export function playPitchReference(midi: number): void {
 
 const ROOT_BASE_MIDI: Record<TrackTheoryProfile['keyRoot'], number> = {
   C: 48, // C3
+  Db: 49, // Db3 (C#3)
   D: 50, // D3
   Eb: 51, // Eb3
   E: 52, // E3
@@ -98,7 +99,8 @@ const ROOT_BASE_MIDI: Record<TrackTheoryProfile['keyRoot'], number> = {
   G: 55, // G3
   Ab: 56, // Ab3
   A: 57, // A3
-  Bb: 58 // Bb3
+  Bb: 58, // Bb3
+  B: 59 // B3
 };
 
 /** 将通用罗马数字级数映射为相对根音的半音偏移 + 三和弦性质（纯乐理级数构造） */

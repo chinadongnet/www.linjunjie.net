@@ -550,6 +550,11 @@ button {
   margin-top: 1.15rem;
 }
 
+.grid-2 > .panel + .panel,
+.grid-3 > .panel + .panel {
+  margin-top: 0;
+}
+
 .panel-title {
   margin: 0 0 0.85rem;
   font-size: 1.08rem;

@@ -11,8 +11,9 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { STUDIO_ALBUMS } from '../data/discography';
 import { HARMONY_FORMULA_LABELS, TRACK_THEORY_PROFILES } from '../data/musicTheory';
-import { SITE_META } from '../data/profile';
-import type { HarmonyFormulaId, TheoryMode, TrackTheoryProfile } from '../types/archive';
+import { ERA_LABELS, SITE_META } from '../data/profile';
+import { STANDALONE_SINGLES } from '../data/singles';
+import type { EraId, HarmonyFormulaId, TheoryMode, TrackTheoryProfile } from '../types/archive';
 import { buildLicensedSearchLinks } from '../utils/platformLinks';
 import { normalizeForSearch } from '../utils/textNormalize';
 import {
@@ -32,10 +33,12 @@ interface EnrichedTheoryEntry {
   profile: TrackTheoryProfile;
   title: string;
   englishTitle?: string;
-  albumTitle: string;
+  sourceDisplay: string;
   year: number;
+  era: EraId;
   accentHue: string;
   featuring?: string;
+  isStandalone: boolean;
   semitoneSpan: number;
 }
 
@@ -56,16 +59,25 @@ const PITCH_RULER_TICKS = [
   { midi: 76, label: 'E5' }
 ];
 
+const SINGLE_ERA_HUE: Record<EraId, string> = {
+  'pre-debut': '#6C584C',
+  'ocean-butterflies': '#2E6B5E',
+  warner: '#3B5978',
+  independent: '#9C6615'
+};
+
 function buildEnrichedEntries(): EnrichedTheoryEntry[] {
   const trackMap = new Map<
     string,
     {
       title: string;
       englishTitle?: string;
-      albumTitle: string;
+      sourceDisplay: string;
       year: number;
+      era: EraId;
       accentHue: string;
       featuring?: string;
+      isStandalone: boolean;
     }
   >();
 
@@ -74,12 +86,27 @@ function buildEnrichedEntries(): EnrichedTheoryEntry[] {
       trackMap.set(tr.id, {
         title: tr.title,
         englishTitle: tr.englishTitle,
-        albumTitle: album.title,
+        sourceDisplay: `《${album.title}》`,
         year: album.year,
+        era: album.era,
         accentHue: album.accentHue,
-        featuring: tr.featuring
+        featuring: tr.featuring,
+        isStandalone: false
       });
     }
+  }
+
+  for (const sg of STANDALONE_SINGLES) {
+    if (trackMap.has(sg.id)) continue;
+    trackMap.set(sg.id, {
+      title: sg.title,
+      sourceDisplay: sg.albumNote === '非专辑单曲' ? '非专辑单曲' : sg.albumNote,
+      year: sg.year,
+      era: sg.era,
+      accentHue: SINGLE_ERA_HUE[sg.era],
+      featuring: sg.featuring,
+      isStandalone: true
+    });
   }
 
   return TRACK_THEORY_PROFILES.map((profile) => {
@@ -88,10 +115,12 @@ function buildEnrichedEntries(): EnrichedTheoryEntry[] {
       profile,
       title: meta?.title ?? profile.trackId,
       englishTitle: meta?.englishTitle,
-      albumTitle: meta?.albumTitle ?? '',
+      sourceDisplay: meta?.sourceDisplay ?? '',
       year: meta?.year ?? 2004,
+      era: meta?.era ?? 'warner',
       accentHue: meta?.accentHue ?? 'var(--accent)',
       featuring: meta?.featuring,
+      isStandalone: meta?.isStandalone ?? false,
       semitoneSpan: profile.vocalRange.highMidi - profile.vocalRange.lowMidi
     };
   });
@@ -109,10 +138,12 @@ export function MusicTheorySection({
 }: MusicTheorySectionProps) {
   const allEntries = useMemo(() => buildEnrichedEntries(), []);
   const [query, setQuery] = useState(initialQuery);
+  const [eraFilter, setEraFilter] = useState<'all' | EraId>('all');
   const [modeFilter, setModeFilter] = useState<'all' | TheoryMode>('all');
   const [tempoFilter, setTempoFilter] = useState<'all' | 'slow' | 'mid' | 'upbeat'>('all');
   const [formulaFilter, setFormulaFilter] = useState<'all' | HarmonyFormulaId>('all');
   const [sortBy, setSortBy] = useState<'year-desc' | 'year-asc' | 'high-desc' | 'bpm-asc'>('year-desc');
+  const [showAllChartRows, setShowAllChartRows] = useState(false);
   const [focusedTrackId, setFocusedTrackId] = useState<string | null>(initialFocusId ?? null);
 
   // Web Audio 抽象乐理演示状态（同一时间只运行一个音频演示）
@@ -192,6 +223,7 @@ export function MusicTheorySection({
   };
 
   const handleJumpToCard = (trackId: string) => {
+    setEraFilter('all');
     setModeFilter('all');
     setTempoFilter('all');
     setFormulaFilter('all');
@@ -219,16 +251,24 @@ export function MusicTheorySection({
   }, [allEntries]);
 
   const vocalChartRows = useMemo(() => {
-    return [...allEntries].sort(
+    const sorted = [...allEntries].sort(
       (a, b) =>
         b.profile.vocalRange.highMidi - a.profile.vocalRange.highMidi ||
         b.semitoneSpan - a.semitoneSpan
     );
-  }, [allEntries]);
+    if (showAllChartRows) return sorted;
+    const top16 = sorted.slice(0, 16);
+    if (focusedTrackId && !top16.some((e) => e.profile.trackId === focusedTrackId)) {
+      const focused = sorted.find((e) => e.profile.trackId === focusedTrackId);
+      if (focused) return [...top16.slice(0, 15), focused];
+    }
+    return top16;
+  }, [allEntries, showAllChartRows, focusedTrackId]);
 
   const filtered = useMemo(() => {
     const q = normalizeForSearch(query);
     const items = allEntries.filter((e) => {
+      if (eraFilter !== 'all' && e.era !== eraFilter) return false;
       if (modeFilter !== 'all' && e.profile.mode !== modeFilter) return false;
       if (tempoFilter === 'slow' && e.profile.bpm >= 75) return false;
       if (tempoFilter === 'mid' && (e.profile.bpm < 75 || e.profile.bpm > 90)) return false;
@@ -237,7 +277,7 @@ export function MusicTheorySection({
 
       if (!q) return true;
       const hay = normalizeForSearch(
-        `${e.title} ${e.englishTitle ?? ''} ${e.albumTitle} ${e.year} ${e.profile.keyLabel} ${e.profile.bpm} ${e.profile.timeSignature} ${e.profile.vocalRange.low} ${e.profile.vocalRange.high} ${e.profile.instrumentation.join(' ')} ${e.profile.harmonyFormula.name} ${e.profile.harmonyFormula.roman} ${e.profile.styleTags.join(' ')} ${e.profile.theoryNote}`
+        `${e.title} ${e.englishTitle ?? ''} ${e.sourceDisplay} ${e.year} ${e.profile.keyLabel} ${e.profile.bpm} ${e.profile.timeSignature} ${e.profile.vocalRange.low} ${e.profile.vocalRange.high} ${e.profile.instrumentation.join(' ')} ${e.profile.harmonyFormula.name} ${e.profile.harmonyFormula.roman} ${e.profile.styleTags.join(' ')} ${e.profile.theoryNote}`
       );
       return hay.includes(q);
     });
@@ -253,11 +293,12 @@ export function MusicTheorySection({
       }
       return a.profile.bpm - b.profile.bpm;
     });
-  }, [allEntries, query, modeFilter, tempoFilter, formulaFilter, sortBy]);
+  }, [allEntries, query, eraFilter, modeFilter, tempoFilter, formulaFilter, sortBy]);
 
   const minBpm = Math.min(...allEntries.map((e) => e.profile.bpm));
   const maxBpm = Math.max(...allEntries.map((e) => e.profile.bpm));
   const highCCount = allEntries.filter((e) => e.profile.vocalRange.highMidi >= 72).length;
+  const standaloneCount = allEntries.filter((e) => e.isStandalone).length;
   const maxFormulaCount = Math.max(...formulaStats.map((f) => f.count), 1);
 
   return (
@@ -267,7 +308,7 @@ export function MusicTheorySection({
           <h1 className="section-title font-serif">{t('客观乐理元数据图谱')}</h1>
           <p className="section-desc">
             {t(
-              `首批收录 ${allEntries.length} 首林俊杰跨时代代表作（2004—2023）的客观乐理参数：参考原调、速度（BPM）、拍号、人声音域跨度、乐器编制与通用和声进行公式。纯事实元数据与抽象乐理参考，不含任何受版权保护的歌曲曲谱、MIDI 旋律复原或歌词。`
+              `收录 ${allEntries.length} 首林俊杰跨时代代表作（2003—2023，完整覆盖全部 15 张录音室专辑及 ${standaloneCount} 首标志性非专辑单曲）的客观乐理参数：参考原调、速度（BPM）、拍号、人声音域跨度、乐器编制与通用和声进行公式。纯事实元数据与抽象乐理参考，不含任何受版权保护的歌曲曲谱、MIDI 旋律复原或歌词。`
             )}
           </p>
         </div>
@@ -292,7 +333,9 @@ export function MusicTheorySection({
         <div className="metric-card">
           <div className="metric-value font-mono">{allEntries.length}</div>
           <div className="metric-label">{t('首代表作乐理样本')}</div>
-          <div className="metric-sub">{t('横跨海蝶 / 华纳 / 独立三大时期')}</div>
+          <div className="metric-sub">
+            {t(`覆盖全部 15 张录音室专辑 + ${standaloneCount} 首代表单曲`)}
+          </div>
         </div>
         <div className="metric-card">
           <div className="metric-value font-mono">
@@ -330,18 +373,38 @@ export function MusicTheorySection({
                 <i className="theory-dot is-gold" />
                 {t('常规中高音 (<C5)')}
               </span>
+              <button
+                type="button"
+                className={`theory-mini-action${showAllChartRows ? ' active' : ''}`}
+                onClick={() => setShowAllChartRows((prev) => !prev)}
+              >
+                {showAllChartRows
+                  ? t('收起至高音 Top 16')
+                  : t(`展开全部 ${allEntries.length} 首`)}
+              </button>
             </div>
           </div>
           <p style={{ margin: '0.25rem 0 0.75rem', fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-            {t('按科学音高记法（C4 为中央 C，C5 为男声 High C）可视化各代表作录音室参考音域区间。')}
+            {t(
+              showAllChartRows
+                ? `按科学音高记法（C4 为中央 C，C5 为男声 High C）完整展示全部 ${allEntries.length} 首样本的参考音域区间。`
+                : `默认按最高音展示前 16 首（C4 为中央 C，C5 为男声 High C），点击右上角可展开全部 ${allEntries.length} 首对照。`
+            )}
           </p>
 
-          <svg
-            viewBox={`0 0 540 ${38 + vocalChartRows.length * 22}`}
-            className="svg-chart"
-            role="img"
-            aria-label={t('林俊杰代表作人声音域跨度对比条形图')}
+          <div
+            style={
+              showAllChartRows
+                ? { maxHeight: '420px', overflowY: 'auto', paddingRight: '0.2rem' }
+                : undefined
+            }
           >
+            <svg
+              viewBox={`0 0 540 ${38 + vocalChartRows.length * 22}`}
+              className="svg-chart"
+              role="img"
+              aria-label={t('林俊杰代表作人声音域跨度对比条形图')}
+            >
             {/* 垂直参考音高网格线 */}
             {PITCH_RULER_TICKS.map((tick) => {
               const x =
@@ -449,6 +512,7 @@ export function MusicTheorySection({
               );
             })}
           </svg>
+          </div>
         </section>
 
         <section className="panel" aria-label={t('通用和声进行公式与调式统计')}>
@@ -542,6 +606,17 @@ export function MusicTheorySection({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('输入曲名、原调（如 D 大调）、乐器（如钢琴/古筝/弦乐）或和声级数…')}
         />
+        <select
+          className="select-box"
+          value={eraFilter}
+          onChange={(e) => setEraFilter(e.target.value as typeof eraFilter)}
+          aria-label={t('按音乐时期筛选')}
+        >
+          <option value="all">{t('全部时期')}</option>
+          <option value="ocean-butterflies">{t(ERA_LABELS['ocean-butterflies'].label)}</option>
+          <option value="warner">{t(ERA_LABELS.warner.label)}</option>
+          <option value="independent">{t(ERA_LABELS.independent.label)}</option>
+        </select>
         <select
           className="select-box"
           value={modeFilter}
@@ -651,7 +726,7 @@ export function MusicTheorySection({
                 />
                 <div style={{ paddingLeft: '0.35rem', minWidth: 0 }}>
                   <div className="font-mono theory-card-meta">
-                    《{t(entry.albumTitle)}》 · {entry.year} · {t(MODE_LABELS[profile.mode])}
+                    {t(entry.sourceDisplay)} · {entry.year} · {t(MODE_LABELS[profile.mode])}
                   </div>
                   <h3 className="theory-card-title font-serif">
                     《{t(entry.title)}》
