@@ -80,7 +80,7 @@ export function OverviewSection({
         </h1>
         <p className="hero-lead">
           {t(
-            `本站遵循极低法律风险纯文字模式建设，系统补全并编目新加坡唱作歌手林俊杰（JJ Lin）自 1999 年发掘与 2003 年正式出道以来至 2026 年底的全部公开客观资料：${STUDIO_ALBUMS.length} 张录音室专辑、${STANDALONE_SINGLES.length} 首单曲与合作、${DREAM_VOICE_SONGS.length} 首《梦想的声音》改编、${SONGWRITING_CREDITS.length} 首为他人创作、${CONCERT_TOURS.length} 轮 ${totalShows} 场逐场巡演明细、${AWARD_RECORDS.length} 条奖项台账及影视书籍书目。全站零歌词、零搬运全文、零八卦隐私、零盗版资源、零商业化及零评论区。`
+            `本站遵循极低法律风险纯文字模式建设，系统补全并编目新加坡唱作歌手林俊杰（JJ Lin）自 1999 年发掘与 2003 年正式出道以来（${SITE_META.coverageSpan}）的全部公开客观资料：${STUDIO_ALBUMS.length} 张录音室专辑、${STANDALONE_SINGLES.length} 首单曲与合作、${DREAM_VOICE_SONGS.length} 首《梦想的声音》改编、${SONGWRITING_CREDITS.length} 首为他人创作、${CONCERT_TOURS.length} 轮 ${totalShows} 场逐场巡演明细、${AWARD_RECORDS.length} 条奖项台账及影视书籍书目。全站零歌词、零搬运全文、零八卦隐私、零盗版资源、零商业化及零评论区。`
           )}
         </p>
         <div className="hero-cta-row">
@@ -206,7 +206,7 @@ export function OverviewSection({
           >
             <h2 className="panel-title font-serif" style={{ margin: 0 }}>
               <Award size={18} style={{ color: 'var(--accent)' }} />
-              {t('近期公开动态简讯（2024—2026）')}
+              {t(`近期公开动态简讯（2024—${SITE_META.lastUpdated.slice(0, 4)}）`)}
             </h2>
             <button
               type="button"

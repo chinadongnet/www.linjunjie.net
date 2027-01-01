@@ -8,6 +8,15 @@ import type {
 
 export const STANDALONE_SINGLES: StandaloneSingle[] = [
   {
+    "id": "sg-99",
+    "title": "光预告破晓",
+    "releaseDate": "2027-01-01",
+    "year": 2027,
+    "era": "independent",
+    "kind": "lead",
+    "albumNote": "非专辑单曲（The Promise of Dawn · 2027元旦上线）"
+  },
+  {
     "id": "sg-98",
     "title": "江南（王者荣耀特别版）",
     "releaseDate": "2026-12-25",

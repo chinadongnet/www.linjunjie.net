@@ -154,7 +154,7 @@ export function SupportStarBanner({ githubStats, t }: SupportStarBannerProps) {
 
           <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
             {t(
-              '本站全程非商业化、不设商业广告与付费门槛，全部源码与客观数据均在 GitHub 公开托管。如果这份 2003—2026 年的曲目、巡演与奖项档案对你有所帮助，欢迎先在下方点亮星光，或前往 GitHub 仓库免费送出一颗 Star、提 PR 一起完善档案。'
+              `本站全程非商业化、不设商业广告与付费门槛，全部源码与客观数据均在 GitHub 公开托管。如果这份 ${SITE_META.coverageSpan.replace(/\s+/g, '')} 年的曲目、巡演与奖项档案对你有所帮助，欢迎先在下方点亮星光，或前往 GitHub 仓库免费送出一颗 Star、提 PR 一起完善档案。`
             )}
           </p>
         </div>

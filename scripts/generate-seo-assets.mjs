@@ -52,6 +52,10 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;');
 }
 
+function escapeXml(value) {
+  return escapeHtml(value).replace(/'/g, '&apos;');
+}
+
 function escapeMdCell(value) {
   return String(value ?? '')
     .replace(/\|/g, '\\|')
@@ -59,8 +63,21 @@ function escapeMdCell(value) {
     .trim();
 }
 
-function safeJsonLd(data) {
-  return JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
+function mdRow(cells) {
+  return `|${cells.map(escapeMdCell).join('|')}|`;
+}
+
+function mdSep(count) {
+  return `|${Array(count).fill('-').join('|')}|`;
+}
+
+function formatKb(byteLen) {
+  const kb = byteLen / 1024;
+  return kb < 10 ? `${kb.toFixed(1)}KB` : `${Math.round(kb)}KB`;
+}
+
+function safeCompactJsonLd(data) {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
 function replaceTag(html, regex, replacement) {
@@ -68,6 +85,16 @@ function replaceTag(html, regex, replacement) {
     return html.replace(regex, () => replacement);
   }
   return html.replace('</head>', () => `    ${replacement}\n  </head>`);
+}
+
+function omitEmpty(obj) {
+  const out = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (v === undefined || v === null || v === '') continue;
+    if (Array.isArray(v) && v.length === 0) continue;
+    out[k] = v;
+  }
+  return out;
 }
 
 function loadAllArchiveData() {
@@ -107,11 +134,14 @@ function loadAllArchiveData() {
   const totalTourShows = CONCERT_TOURS.reduce((sum, tour) => sum + tour.totalShows, 0);
   const gmaRecords = AWARD_RECORDS.filter((a) => a.group === 'gma');
   const gmaWonCount = gmaRecords.filter((a) => a.outcome === 'won').length;
+  const latestYear = SITE_META.lastUpdated.slice(0, 4);
+  const spanCompact = SITE_META.coverageSpan.replace(/\s+/g, '');
 
   // 构建与 TracksSection.tsx 一致的去重全曲目表
   const unifiedTracks = [];
   const albumTitleSet = new Set();
   const trackById = new Map();
+  const albumOverlapSingles = [];
 
   for (const album of STUDIO_ALBUMS) {
     for (const tr of album.tracks) {
@@ -131,10 +161,10 @@ function loadAllArchiveData() {
         englishTitle: tr.englishTitle ?? '',
         sourceTitle: `《${album.title}》`,
         year: album.year,
-        category: '录音室专辑',
+        category: '专辑',
         featuring: tr.featuring ?? '',
         roles: tr.jjRoles?.join('/') ?? '',
-        note: tr.originalArtist ? `原唱：${tr.originalArtist}${tr.note ? ` · ${tr.note}` : ''}` : tr.note ?? ''
+        note: tr.originalArtist ? `原唱:${tr.originalArtist}${tr.note ? `·${tr.note}` : ''}` : tr.note ?? ''
       });
     }
   }
@@ -154,6 +184,7 @@ function loadAllArchiveData() {
     }
     const normTitle = normalizeForSearch(sg.title);
     if (albumTitleSet.has(normTitle) && !sg.albumNote.includes('非专辑')) {
+      albumOverlapSingles.push(sg);
       continue;
     }
     albumTitleSet.add(normTitle);
@@ -177,10 +208,10 @@ function loadAllArchiveData() {
       englishTitle: '',
       sourceTitle: dv.program,
       year: dv.year,
-      category: '梦想的声音改编',
+      category: '梦声改编',
       featuring: '',
       roles: '',
-      note: `${dv.releaseDate} · 原唱：${dv.originalArtist}`
+      note: `${dv.releaseDate}·原唱:${dv.originalArtist}`
     });
   }
 
@@ -229,7 +260,10 @@ function loadAllArchiveData() {
     NEWS_BRIEFS,
     ARCHIVE_FAQS,
     unifiedTracks,
+    albumOverlapSingles,
     gmaRecords,
+    latestYear,
+    spanCompact,
     stats: {
       studioAlbums: STUDIO_ALBUMS.length,
       albumTracks: albumTrackCount,
@@ -256,74 +290,71 @@ function loadAllArchiveData() {
   };
 }
 
-function buildLlmsTxt(data) {
+/**
+ * 面向 AI 智能体的极简总索引（严格控制在 <= 4KB，引导按需拉取轻量分栏目 .md 以节省流量）
+ */
+function buildLlmsTxt(data, sizes) {
   const {
     SITE_META,
     GITHUB_REPO_META,
     OFFICIAL_PLATFORMS,
     ROUTE_LIST,
-    getRouteCanonicalUrl,
+    NEWS_BRIEFS,
     getRouteMarkdownUrl,
     stats
   } = data;
 
-  const officialList = OFFICIAL_PLATFORMS.map(
-    (p) => `- [${p.name}](${p.url}): ${p.description}`
-  ).join('\n');
+  const latestLines = NEWS_BRIEFS.slice(0, 3)
+    .map((b) => `- ${b.date} [${b.tag}] ${b.headline}`)
+    .join('\n');
 
-  const sectionHtmlLinks = ROUTE_LIST.map(
-    (r) => `- [${r.label}](${getRouteCanonicalUrl(r.id)}): ${r.description}`
-  ).join('\n');
+  const sectionLines = ROUTE_LIST.map((r) => {
+    const mdBytes = sizes.sectionMd[r.id] ?? 0;
+    return `- [${r.label}](${getRouteMarkdownUrl(r.id)}) (${formatKb(mdBytes)}, ${r.path}, ${r.lastmod}): ${r.shortScope}`;
+  }).join('\n');
 
-  const sectionMdLinks = ROUTE_LIST.map(
-    (r) => `- [${r.label} (Markdown)](${getRouteMarkdownUrl(r.id)}): ${r.label}全量纯文本 Markdown 档案（零截断、适合 Agent 直接读取）`
-  ).join('\n');
+  const coreOfficial = OFFICIAL_PLATFORMS.filter((p) =>
+    ['apple-music', 'spotify', 'youtube', 'wikipedia'].includes(p.id)
+  )
+    .map((p) => `[${p.id === 'youtube' ? 'YouTube' : p.id === 'wikipedia' ? 'Wiki' : p.name}](${p.url})`)
+    .join('·');
 
   return `# 林俊杰音乐文字档案 (www.linjunjie.net)
 
-> 非官方、非商业化、纯文字的新加坡唱作歌手林俊杰（JJ Lin）公开演艺资料整理站（覆盖 ${SITE_META.coverageSpan}，更新至 ${SITE_META.lastUpdated}）。本站与林俊杰本人及 JFJ Productions 无关，严格遵循零歌词、零全文搬运、零八卦隐私、零盗版外链、零评论区的低风险客观目录规范。
+> 非官方非商业纯文字资料站（${SITE_META.coverageSpan}，更新 ${SITE_META.lastUpdated}），与林俊杰及 JFJ Productions 无关；零歌词、零全文搬运、零八卦隐私、零盗版外链、零评论区。
 
-## Machine-Readable Global Endpoints
+## Fetch Policy
 
-- [Full Pure-Text Encyclopedia (llms-full.txt)](https://www.linjunjie.net/llms-full.txt): 完整结构化 Markdown 事实知识库（15张录音室专辑逐曲目录、${stats.standaloneSingles}首单曲、${stats.musicTheoryProfiles}首代表作乐理元数据、${stats.songwritingCredits}首为他人创作、${stats.totalTourShows}场巡演概览、金曲奖全记录、演艺大事记与常见问题）
-- [Structured Archive Dataset (archive-summary.json)](https://www.linjunjie.net/archive-summary.json): 机器可读 JSON 数据集（含统计指标、全部页面索引、专辑曲目、最新单曲、乐理参数、巡演阶段、金曲奖台账、客观简讯、出版书目与 FAQ）
-- [XML Sitemap](https://www.linjunjie.net/sitemap.xml): 全站 ${ROUTE_LIST.length} 个独立静态页面与数据端点索引地图
+- 查最新动态：看下方 Latest 或仅读 [briefs.md](https://www.linjunjie.net/briefs.md)（${formatKb(sizes.sectionMd.briefs)}）。
+- 查专项档案：按需读对应精简 \`.md\`（零 JS、无截断），避免无必要下载全量 \`llms-full.txt\`。
 
-## Archive Coverage Snapshot (${SITE_META.lastUpdated})
+## Latest (${SITE_META.lastUpdated})
 
-- 录音室正规专辑：${stats.studioAlbums} 张（共 ${stats.albumTracks} 首曲目，标注林俊杰词/曲/编/制作参与角色）
-- 其他正式发行：${stats.otherReleases} 张（现场实录 / 精选 / EP / 影音专辑）
-- 独立与合作单曲：${stats.standaloneSingles} 首（含 2026 年最新发行）
-- 《梦想的声音》改编现场曲目：${stats.dreamVoiceSongs} 首（跨专辑/单曲去重全曲目共 ${stats.unifiedTracks} 首）
-- 客观乐理元数据样本：${stats.musicTheoryProfiles} 首代表作（原调、BPM、拍号、人声音域、乐器编制、通用和声公式，零曲谱零歌词）
-- 为他人创作与制作曲目：${stats.songwritingCredits} 首（全生涯公开音乐创作总数 ${stats.totalCareerCreations} 首）
-- 世界巡回演唱会：6 大系列（${stats.tourStages} 阶段）共 ${stats.totalTourShows} 场逐场明细，另录 ${stats.otherConcerts} 场专场/音乐节与 ${stats.guestAppearances} 次嘉宾记录
-- 公开奖项与提名台账：${stats.totalAwards} 条（含台湾金曲奖 ${stats.gmaWins} 胜 / ${stats.gmaNominations} 入围及 2026 年最新纪录）
-- 演艺大事记：${stats.timelineEvents} 条（1999—2026）；客观简讯：${stats.newsBriefs} 条；出版书籍 ISBN：${stats.publishedBooks} 条；影视综艺记录：${stats.screenWorks} 条
+${latestLines}
 
-## Core Web Pages (Pre-Rendered Static HTML, Clean URLs)
+## Snapshot
 
-${sectionHtmlLinks}
+${stats.studioAlbums}专辑(${stats.albumTracks}曲)·${stats.otherReleases}其他发行·${stats.standaloneSingles}单曲·${stats.dreamVoiceSongs}梦声(去重${stats.unifiedTracks}首)·${stats.musicTheoryProfiles}乐理·${stats.songwritingCredits}幕后创作(总${stats.totalCareerCreations})·${stats.totalTourShows}巡演+${stats.otherConcerts}专场+${stats.guestAppearances}嘉宾·${stats.totalAwards}奖项(金曲${stats.gmaWins}胜/${stats.gmaNominations}提)·${stats.timelineEvents}大事记·${stats.publishedBooks}书·${stats.screenWorks}影视
 
-## Agent-Readable Per-Section Markdown Endpoints (.md)
+## Sections (.md | HTML | LastMod)
 
-> 每个网页均提供对应的全量纯 Markdown 镜像，无 JS 依赖、无截断（例如 \`awards.md\` 含全部 ${stats.totalAwards} 条奖项，\`tours.md\` 含全部 ${stats.totalTourShows} 场巡演逐场明细）：
+${sectionLines}
 
-${sectionMdLinks}
+## Feeds & Datasets
 
-## Official Licensed Listening & Reference Links
+- [feed.xml](https://www.linjunjie.net/feed.xml) (${formatKb(sizes.feedXml)}, Atom) · [sitemap.xml](https://www.linjunjie.net/sitemap.xml)
+- [archive-summary.json](https://www.linjunjie.net/archive-summary.json) (${formatKb(sizes.summaryJson)}, compact JSON) · [llms-full.txt](https://www.linjunjie.net/llms-full.txt) (${formatKb(sizes.llmsFull)}, 全量按需)
 
-${officialList}
+## Links
 
-## Open Source, Attribution & Contact
-
-- GitHub Repository (Fork / PR / Star): ${GITHUB_REPO_META.repoUrl}
-- Data Correction Issue: ${SITE_META.githubCorrectionUrl}
-- Copyright Takedown & Compliance Issue: ${SITE_META.githubTakedownUrl}
-- Disclaimer: ${SITE_META.mandatoryDisclaimer}
+- 正版：${coreOfficial}（全表见 compliance.md）
+- 开源：[GitHub](${GITHUB_REPO_META.repoUrl}) · [勘误](${SITE_META.githubCorrectionUrl}) · [下架](${SITE_META.githubTakedownUrl})
 `;
 }
 
+/**
+ * 精简版全站知识快照（紧凑高信噪比、去冗余修饰语）
+ */
 function buildLlmsFullTxt(data) {
   const {
     SITE_META,
@@ -348,192 +379,144 @@ function buildLlmsFullTxt(data) {
     NEWS_BRIEFS,
     ARCHIVE_FAQS,
     gmaRecords,
+    latestYear,
     stats
   } = data;
 
-  const lines = [];
-  lines.push(`# 林俊杰音乐文字档案 — 完整纯文字客观事实知识库 (llms-full.txt)`);
-  lines.push('');
-  lines.push(`- 网址：https://www.linjunjie.net/`);
-  lines.push(`- 定位：${SITE_META.subtitle}（非官方、非商业化、纯静态海外托管）`);
-  lines.push(`- 覆盖时间：1999—2026（出道时间：2003-04-10；最近核对更新：${SITE_META.lastUpdated}）`);
-  lines.push(`- 开源仓库：${GITHUB_REPO_META.repoUrl}`);
-  lines.push(`- 分栏目零截断 Markdown 镜像：https://www.linjunjie.net/llms.txt`);
-  lines.push(`- 免责声明：${SITE_META.mandatoryDisclaimer}`);
-  lines.push('');
+  const lines = [
+    `# 林俊杰音乐文字档案 — 全站纯文字事实快照 (llms-full.txt)`,
+    `> https://www.linjunjie.net/ | 覆盖:1999-${latestYear} | 更新:${SITE_META.lastUpdated} | 提示:按需查询请优先读 /llms.txt 对应的轻量分栏目 .md`,
+    `> 免责声明:${SITE_META.mandatoryDisclaimer}`,
+    '',
+    '## 1. 人物档案',
+    `- ${OBJECTIVE_PROFILE.nameZh} (${OBJECTIVE_PROFILE.nameEn}) | 出生:${OBJECTIVE_PROFILE.birthDate} ${OBJECTIVE_PROFILE.birthPlace}(祖籍${OBJECTIVE_PROFILE.ancestry}) | 学历:${OBJECTIVE_PROFILE.education} | 出道:${OBJECTIVE_PROFILE.debutDate}`,
+    `- 身份:${OBJECTIVE_PROFILE.occupations.join('/')} | 厂牌:${OBJECTIVE_PROFILE.labelsHistory.join('；')}`,
+    `- 跨界:${OBJECTIVE_PROFILE.publicCrossovers.join('；')}`,
+    '',
+    '## 2. FAQ'
+  ];
 
-  lines.push('## 1. 客观公开人物档案');
-  lines.push(`- 姓名：${OBJECTIVE_PROFILE.nameZh}（${OBJECTIVE_PROFILE.nameEn}）`);
-  lines.push(
-    `- 出生与籍贯：${OBJECTIVE_PROFILE.birthDate}，生于${OBJECTIVE_PROFILE.birthPlace}（祖籍${OBJECTIVE_PROFILE.ancestry}）`
-  );
-  lines.push(`- 教育背景：${OBJECTIVE_PROFILE.education}`);
-  lines.push(`- 正式出道：${OBJECTIVE_PROFILE.debutDate}`);
-  lines.push(`- 职业身份：${OBJECTIVE_PROFILE.occupations.join('、')}`);
-  lines.push(`- 音乐厂牌历程：${OBJECTIVE_PROFILE.labelsHistory.join('；')}`);
-  lines.push(`- 公开跨界履历：`);
-  for (const item of OBJECTIVE_PROFILE.publicCrossovers) {
-    lines.push(`  - ${item}`);
-  }
-  lines.push('');
-
-  lines.push('## 2. 常见问题解答（FAQ）');
   for (const faq of ARCHIVE_FAQS) {
-    lines.push(`### ${faq.question}`);
-    lines.push(faq.answer);
-    lines.push('');
+    lines.push(`- **${faq.question}** ${faq.answer}`);
   }
 
-  lines.push(`## 3. 15 张正规录音室专辑与完整曲目目录（共 ${stats.albumTracks} 首，零歌词）`);
-  lines.push(`- 独立网页：https://www.linjunjie.net/discography | Markdown：https://www.linjunjie.net/discography.md`);
+  lines.push('', `## 3. ${stats.studioAlbums}张录音室专辑(${stats.albumTracks}曲)`);
   for (const album of STUDIO_ALBUMS) {
-    lines.push(
-      `### ${String(album.order).padStart(2, '0')}. 《${album.title}》（${album.englishTitle}）`
-    );
-    lines.push(
-      `- 发行日期：${album.releaseDate} | 厂牌：${album.label} | 语言：${album.language}${album.editionNote ? ` | 版本备注：${album.editionNote}` : ''}`
-    );
-    lines.push(`- 专辑简介：${album.conceptSummary}`);
-    if (album.gmaHighlights?.length) {
-      lines.push(`- 金曲奖亮点：${album.gmaHighlights.join('；')}`);
-    }
     const trackText = album.tracks
       .map((tr) => {
-        const extras = [];
-        if (tr.featuring) extras.push(`feat. ${tr.featuring}`);
-        if (tr.jjRoles?.length) extras.push(`JJ:${tr.jjRoles.join('/')}`);
-        return `${tr.no}.${tr.title}${extras.length ? `(${extras.join(' ')})` : ''}`;
+        const ex = [];
+        if (tr.featuring) ex.push(`feat.${tr.featuring}`);
+        if (tr.jjRoles?.length) ex.push(tr.jjRoles.join('/'));
+        return `${tr.no}.${tr.title}${ex.length ? `(${ex.join(' ')})` : ''}`;
       })
       .join('；');
-    lines.push(`- 曲目列表（${album.tracks.length} 首）：${trackText}`);
-    lines.push('');
+    lines.push(
+      `### ${String(album.order).padStart(2, '0')}.《${album.title}》(${album.englishTitle}) | ${album.releaseDate} | ${album.label} | ${album.language}`,
+      album.conceptSummary + (album.gmaHighlights?.length ? ` [金曲:${album.gmaHighlights.join('；')}]` : ''),
+      `曲目:${trackText}`
+    );
   }
 
-  lines.push(`## 4. 独立与合作单曲（共 ${stats.standaloneSingles} 首）`);
+  lines.push('', `## 4. 独立与合作单曲(${stats.standaloneSingles}首)`);
   for (const sg of STANDALONE_SINGLES) {
-    const feat = sg.featuring ? `（合作：${sg.featuring}）` : '';
-    lines.push(`- ${sg.releaseDate} | 《${sg.title}》${feat} — ${sg.albumNote}`);
+    lines.push(
+      `- ${sg.releaseDate}|《${sg.title}》${sg.featuring ? `(feat.${sg.featuring})` : ''}|${sg.albumNote}`
+    );
   }
-  lines.push('');
 
-  lines.push(`## 5. 《梦想的声音》改编舞台曲目（共 ${stats.dreamVoiceSongs} 首）`);
+  lines.push('', `## 5.《梦想的声音》改编(${stats.dreamVoiceSongs}首)`);
   for (const dv of DREAM_VOICE_SONGS) {
-    lines.push(`- ${dv.releaseDate} | 《${dv.title}》（原唱：${dv.originalArtist}，${dv.program}）`);
+    lines.push(`- ${dv.releaseDate}|《${dv.title}》|原唱:${dv.originalArtist}|${dv.program}`);
   }
-  lines.push('');
 
-  lines.push(`## 6. 其他正式发行（现场 / 精选 / EP / 影音，共 ${stats.otherReleases} 张）`);
+  lines.push('', `## 6. 其他发行(${stats.otherReleases}张)`);
   for (const rel of OTHER_RELEASES) {
-    lines.push(`- ${rel.releaseDate} | 《${rel.title}》[${rel.type} / ${rel.label}] — ${rel.summary}`);
+    lines.push(`- ${rel.releaseDate}|《${rel.title}》[${rel.type}/${rel.label}]|${rel.summary}`);
   }
-  lines.push('');
 
-  lines.push(`## 7. 客观乐理元数据图谱（精选 ${stats.musicTheoryProfiles} 首跨时代代表作，零曲谱零歌词）`);
-  lines.push(`- 独立网页：https://www.linjunjie.net/theory | Markdown：https://www.linjunjie.net/theory.md`);
+  lines.push('', `## 7. 客观乐理元数据(${stats.musicTheoryProfiles}首,详表见 /theory.md)`);
   for (const th of TRACK_THEORY_PROFILES) {
-    const src = th.isStandalone ? `${th.year} · ${th.sourceDisplay}` : `${th.year}${th.sourceDisplay}`;
+    const src = th.isStandalone ? `${th.year}·${th.sourceDisplay}` : `${th.year}${th.sourceDisplay}`;
     lines.push(
-      `- 《${th.title}》（${src}）| 原调：${th.keyLabel} | BPM：${th.bpm}（${th.timeSignature}，${th.tempoFeel}）| 音域：${th.vocalRange.low}–${th.vocalRange.high} | 通用和声：${th.harmonyFormula.name}（${th.harmonyFormula.roman}）| 编制：${th.instrumentation.join('、')}`
+      `- 《${th.title}》(${src})|${th.keyLabel}|${th.bpm}BPM ${th.timeSignature}|${th.vocalRange.low}-${th.vocalRange.high}|${th.harmonyFormula.roman}|${th.instrumentation.join('、')}`
     );
   }
-  lines.push('');
 
   lines.push(
-    `## 8. 为其他歌手创作与制作档案（共 ${stats.songwritingCredits} 首；全生涯公开创作 ${stats.totalCareerCreations} 首）`
+    '',
+    `## 8. 为他人创作(${stats.songwritingCredits}首/全生涯${stats.totalCareerCreations}首)`
   );
-  lines.push(`- 独立网页：https://www.linjunjie.net/songwriting | Markdown：https://www.linjunjie.net/songwriting.md`);
   for (const sw of SONGWRITING_CREDITS) {
-    lines.push(
-      `- ${sw.year} | ${sw.artist}《${sw.title}》（专辑：《${sw.album}》| 参与：${sw.roles.join('/')}）`
-    );
+    lines.push(`- ${sw.year}|${sw.artist}《${sw.title}》|《${sw.album}》|${sw.roles.join('/')}`);
   }
-  lines.push('');
 
-  lines.push(`## 9. 世界巡回演唱会年表（6 大系列 / ${stats.tourStages} 阶段，累计 ${stats.totalTourShows} 场）`);
-  lines.push(`- 完整 ${stats.totalTourShows} 场逐场时间地点场馆明细：https://www.linjunjie.net/tours （Markdown：https://www.linjunjie.net/tours.md）`);
+  lines.push('', `## 9. 世界巡演(6系列${stats.tourStages}阶段,${stats.totalTourShows}场;逐场见 /tours.md)`);
   for (const tour of CONCERT_TOURS) {
-    lines.push(`### ${tour.title}（${tour.englishTitle}）`);
     lines.push(
-      `- 时间跨度：${tour.dateRange} | 场次：${tour.totalShows} 场 | 城市数：${tour.citiesCount}${tour.attendanceNote ? ` | 备注：${tour.attendanceNote}` : ''}`
+      `- ${tour.order}.${tour.title}(${tour.englishTitle})|${tour.dateRange}|${tour.totalShows}场/${tour.citiesCount}城${tour.attendanceNote ? `|${tour.attendanceNote}` : ''}`
     );
-    lines.push(`- 巡演概述：${tour.summary}`);
-    for (const h of tour.highlights) {
-      lines.push(`  - 亮点：${h}`);
-    }
-    lines.push('');
   }
-
-  lines.push(`### 巡演公开纪录（${TOUR_RECORDS.length} 条）`);
+  lines.push('### 巡演纪录');
   for (const rec of TOUR_RECORDS) {
-    lines.push(`- ${rec.time} | ${rec.tour}：${rec.record}`);
+    lines.push(`- ${rec.time}|${rec.tour}:${rec.record}`);
   }
-  lines.push('');
-
-  lines.push(`### 近期专场与音乐节（节选近期 12 场，全量 ${OTHER_CONCERTS.length} 场见 tours.md）`);
-  for (const oc of OTHER_CONCERTS.slice(0, 12)) {
-    lines.push(`- ${oc.date} | ${oc.city} ${oc.venue} — ${oc.name}（${oc.category}）`);
+  lines.push(`### 近期专场(10/${OTHER_CONCERTS.length})`);
+  for (const oc of OTHER_CONCERTS.slice(0, 10)) {
+    lines.push(`- ${oc.date}|${oc.city} ${oc.venue}|${oc.name}`);
   }
-  lines.push('');
-
-  lines.push(`### 近期演唱会嘉宾记录（节选近期 12 场，全量 ${GUEST_APPEARANCES.length} 场见 tours.md）`);
-  for (const ga of GUEST_APPEARANCES.slice(0, 12)) {
-    lines.push(`- ${ga.date} | ${ga.artist}《${ga.concert}》（${ga.location}）— 演唱：${ga.songs}`);
+  lines.push(`### 近期嘉宾(10/${GUEST_APPEARANCES.length})`);
+  for (const ga of GUEST_APPEARANCES.slice(0, 10)) {
+    lines.push(`- ${ga.date}|${ga.artist}《${ga.concert}》(${ga.location})|${ga.songs}`);
   }
-  lines.push('');
 
   lines.push(
-    `## 10. 台湾金曲奖（GMA）完整名录与近期重要奖项（全站共 ${stats.totalAwards} 条，金曲奖 ${stats.gmaWins} 胜 / ${stats.gmaNominations} 入围）`
+    '',
+    `## 10. 奖项(共${stats.totalAwards}条;金曲奖${stats.gmaWins}胜/${stats.gmaNominations}入围;全量见 /awards.md)`
   );
-  lines.push(`- 全量 ${stats.totalAwards} 条台账见：https://www.linjunjie.net/awards （Markdown：https://www.linjunjie.net/awards.md）`);
   for (const aw of gmaRecords) {
-    const status = aw.outcome === 'won' ? '获奖' : '提名';
     lines.push(
-      `- ${aw.year} | ${aw.ceremony}${aw.edition ? ` ${aw.edition}` : ''} | ${aw.category} | ${aw.work} [${status}]`
+      `- ${aw.year}|${aw.ceremony}${aw.edition ? ` ${aw.edition}` : ''}|${aw.category}|${aw.work}[${aw.outcome === 'won' ? '获奖' : '提名'}]`
     );
   }
-  lines.push('');
-  lines.push('### 2025—2026 公开奖项摘录');
-  for (const aw of AWARD_RECORDS.filter((a) => a.year >= 2025).slice(0, 20)) {
-    const status = aw.outcome === 'won' ? '获奖' : '提名';
-    lines.push(`- ${aw.year} | ${aw.ceremony} | ${aw.category} | ${aw.work} [${status}]`);
+  lines.push('### 2025-2026奖项摘录');
+  for (const aw of AWARD_RECORDS.filter((a) => a.year >= 2025).slice(0, 15)) {
+    lines.push(
+      `- ${aw.year}|${aw.ceremony}|${aw.category}|${aw.work}[${aw.outcome === 'won' ? '获奖' : '提名'}]`
+    );
   }
-  lines.push('');
 
-  lines.push(`## 11. 演艺大事记（1999—2026，共 ${TIMELINE_EVENTS.length} 条）`);
+  lines.push('', `## 11. 演艺大事记(1999-${latestYear},${TIMELINE_EVENTS.length}条)`);
   for (const ev of TIMELINE_EVENTS) {
-    lines.push(`- ${ev.dateLabel} | ${ev.title}：${ev.summary}`);
+    lines.push(`- ${ev.dateLabel}|${ev.title}:${ev.summary}`);
   }
-  lines.push('');
 
-  lines.push(`## 12. 近期客观公开简讯（每条 <= 125 字原创摘要 + 权威来源外链，共 ${NEWS_BRIEFS.length} 条）`);
+  lines.push('', `## 12. 客观简讯(${NEWS_BRIEFS.length}条)`);
   for (const br of NEWS_BRIEFS) {
-    lines.push(`- ${br.date} [${br.tag}] ${br.headline}：${br.summary}（来源：[${br.sourceName}](${br.sourceUrl})）`);
+    lines.push(`- ${br.date}[${br.tag}]${br.headline}:${br.summary}(${br.sourceUrl})`);
   }
-  lines.push('');
 
-  lines.push(`## 13. 出版书籍 ISBN（${PUBLISHED_BOOKS.length} 条）与影视综艺概览（${SCREEN_WORKS.length} 条）`);
+  lines.push('', `## 13. 出版书籍(${PUBLISHED_BOOKS.length}部,影视综艺${SCREEN_WORKS.length}条见 /discography.md)`);
   for (const bk of PUBLISHED_BOOKS) {
-    lines.push(`- ${bk.publishDate} | 《${bk.title}》| 作者：${bk.author} | 出版社：${bk.publisher}（${bk.region}）| ISBN：${bk.isbn}`);
+    lines.push(`- ${bk.publishDate}|《${bk.title}》|${bk.author}|${bk.publisher}|ISBN:${bk.isbn}`);
   }
-  lines.push('');
 
-  lines.push('## 14. 正版收听平台、开源贡献与合规准则');
-  for (const plat of OFFICIAL_PLATFORMS) {
-    lines.push(`- ${plat.name}: ${plat.url}（${plat.description}）`);
-  }
-  lines.push('');
-  for (const pillar of COMPLIANCE_PILLARS) {
-    lines.push(`- 合规准则 ${pillar.no}（${pillar.title}）：${pillar.policy}`);
-  }
-  lines.push('');
-  lines.push(`- GitHub 开源仓库（欢迎贡献 PR 与点亮 Star）：${GITHUB_REPO_META.repoUrl}`);
-  lines.push(`- 资料勘误与补充：${SITE_META.githubCorrectionUrl}`);
-  lines.push(`- 版权下架与合规联系：${SITE_META.githubTakedownUrl}`);
+  lines.push('', '## 14. 正版链接与合规');
+  lines.push(`- 正版:${OFFICIAL_PLATFORMS.map((p) => `${p.name}(${p.url})`).join('；')}`);
+  lines.push(`- 合规:${COMPLIANCE_PILLARS.map((c) => `${c.no}.${c.title}:${c.policy}`).join('；')}`);
+  lines.push(
+    `- GitHub:${GITHUB_REPO_META.repoUrl} | 勘误:${SITE_META.githubCorrectionUrl} | 下架:${SITE_META.githubTakedownUrl}`
+  );
   lines.push('');
 
   return lines.join('\n');
 }
 
+/**
+ * 面向 AI 智能体的分栏目精简 Markdown 镜像：
+ * - 100% 客观事实零截断
+ * - 零同页重复数据（如 tracks.md/theory.md 消除双份重复）
+ * - 紧凑表头与无冗余空白表格，最小化 Token 与带宽流量
+ */
 function buildSectionMarkdown(routeMeta, data) {
   const {
     SITE_META,
@@ -545,7 +528,6 @@ function buildSectionMarkdown(routeMeta, data) {
     getRouteCanonicalUrl,
     getRouteMarkdownUrl,
     STUDIO_ALBUMS,
-    STANDALONE_SINGLES,
     DREAM_VOICE_SONGS,
     OTHER_RELEASES,
     PUBLISHED_BOOKS,
@@ -561,306 +543,289 @@ function buildSectionMarkdown(routeMeta, data) {
     NEWS_BRIEFS,
     ARCHIVE_FAQS,
     unifiedTracks,
+    albumOverlapSingles,
     gmaRecords,
+    latestYear,
     stats
   } = data;
 
   const canonicalUrl = getRouteCanonicalUrl(routeMeta.id);
-  const mdUrl = getRouteMarkdownUrl(routeMeta.id);
   const lines = [
-    `# ${routeMeta.label} · ${SITE_META.title} (${SITE_META.domain})`,
-    '',
-    `> ${routeMeta.description}`,
-    '',
-    `- 规范网页 URL：${canonicalUrl}`,
-    `- Markdown 镜像：${mdUrl}`,
-    `- 全站 AI 索引：https://www.linjunjie.net/llms.txt | https://www.linjunjie.net/llms-full.txt | https://www.linjunjie.net/archive-summary.json`,
-    `- 覆盖时间：${SITE_META.coverageSpan}（最近核对更新：${SITE_META.lastUpdated}）`,
-    `- 免责声明：${SITE_META.mandatoryDisclaimer}`,
+    `# ${routeMeta.label} · ${SITE_META.title}`,
+    `> URL:${canonicalUrl} | 更新:${routeMeta.lastmod} | 索引:https://www.linjunjie.net/llms.txt | 非官方纯文字客观档案，零歌词零广告`,
     ''
   ];
 
   switch (routeMeta.id) {
     case 'overview': {
-      lines.push('## 核心统计指标');
-      lines.push(`- 录音室正规专辑：${stats.studioAlbums} 张（${stats.albumTracks} 首曲目）`);
-      lines.push(`- 其他正式发行：${stats.otherReleases} 张（现场 / 精选 / EP / 影音）`);
-      lines.push(`- 独立与合作单曲：${stats.standaloneSingles} 首；《梦想的声音》改编：${stats.dreamVoiceSongs} 首；去重全曲目：${stats.unifiedTracks} 首`);
-      lines.push(`- 客观乐理元数据样本：${stats.musicTheoryProfiles} 首代表作`);
-      lines.push(`- 为他人创作与制作：${stats.songwritingCredits} 首（全生涯公开创作 ${stats.totalCareerCreations} 首）`);
-      lines.push(`- 世界巡回演唱会：6 大系列（${stats.tourStages} 阶段）共 ${stats.totalTourShows} 场，另录 ${stats.otherConcerts} 场专场音乐节、${stats.guestAppearances} 次嘉宾`);
-      lines.push(`- 公开奖项与提名：${stats.totalAwards} 条（含台湾金曲奖 ${stats.gmaWins} 胜 / ${stats.gmaNominations} 入围）`);
+      lines.push('## 核心指标');
+      lines.push(
+        `- 专辑与单曲：${stats.studioAlbums} 张正规专辑（${stats.albumTracks} 曲）· ${stats.otherReleases} 张现场/精选/EP · ${stats.standaloneSingles} 首单曲 · ${stats.dreamVoiceSongs} 首梦声改编（去重共 ${stats.unifiedTracks} 首）`
+      );
+      lines.push(
+        `- 乐理与幕后：${stats.musicTheoryProfiles} 首乐理元数据 · ${stats.songwritingCredits} 首为他人创作（全生涯 ${stats.totalCareerCreations} 首）`
+      );
+      lines.push(
+        `- 巡演与奖项：6 系列 ${stats.totalTourShows} 场逐场巡演 + ${stats.otherConcerts} 专场 + ${stats.guestAppearances} 嘉宾 · ${stats.totalAwards} 条奖项（金曲奖 ${stats.gmaWins} 胜/${stats.gmaNominations} 入围）`
+      );
       lines.push('');
-      lines.push('## 全站栏目导航');
-      for (const r of ROUTE_LIST) {
-        lines.push(`- [${r.label}](${getRouteCanonicalUrl(r.id)})（[Markdown](${getRouteMarkdownUrl(r.id)})）：${r.description}`);
+      lines.push('## 最新动态');
+      for (const b of NEWS_BRIEFS.slice(0, 4)) {
+        lines.push(`- ${b.date} [${b.tag}] ${b.headline}（[${b.sourceName}](${b.sourceUrl})）`);
       }
       lines.push('');
-      lines.push('## 客观公开人物档案');
-      lines.push(`- 姓名：${OBJECTIVE_PROFILE.nameZh}（${OBJECTIVE_PROFILE.nameEn}）`);
-      lines.push(`- 出生与籍贯：${OBJECTIVE_PROFILE.birthDate}，${OBJECTIVE_PROFILE.birthPlace}（祖籍${OBJECTIVE_PROFILE.ancestry}）`);
-      lines.push(`- 正式出道：${OBJECTIVE_PROFILE.debutDate}`);
-      lines.push(`- 厂牌历程：${OBJECTIVE_PROFILE.labelsHistory.join('；')}`);
+      lines.push('## 人物档案');
+      lines.push(
+        `- ${OBJECTIVE_PROFILE.nameZh}（${OBJECTIVE_PROFILE.nameEn}）｜${OBJECTIVE_PROFILE.birthDate}生于${OBJECTIVE_PROFILE.birthPlace}（祖籍${OBJECTIVE_PROFILE.ancestry}）｜出道：${OBJECTIVE_PROFILE.debutDate}`
+      );
+      lines.push(`- 厂牌：${OBJECTIVE_PROFILE.labelsHistory.join('；')}`);
       lines.push('');
-      lines.push('## 15 张录音室专辑一览');
-      lines.push('| 序 | 专辑 | 英文名 | 发行日期 | 厂牌 | 曲目数 |');
-      lines.push('| --- | --- | --- | --- | --- | --- |');
+      lines.push('## 15 张录音室专辑');
+      lines.push(mdRow(['序', '专辑', '英文名', '发行', '厂牌', '曲数']));
+      lines.push(mdSep(6));
       for (const a of STUDIO_ALBUMS) {
-        lines.push(`| ${a.order} | 《${escapeMdCell(a.title)}》 | ${escapeMdCell(a.englishTitle)} | ${a.releaseDate} | ${escapeMdCell(a.label)} | ${a.tracks.length} |`);
+        lines.push(mdRow([a.order, `《${a.title}》`, a.englishTitle, a.releaseDate, a.label, a.tracks.length]));
       }
       lines.push('');
-      lines.push('## 常见问题（FAQ）');
+      lines.push('## 常见问题 (FAQ)');
       for (const faq of ARCHIVE_FAQS) {
-        lines.push(`### ${faq.question}`);
-        lines.push(faq.answer);
-        lines.push('');
+        lines.push(`- **${faq.question}** ${faq.answer}`);
+      }
+      lines.push('');
+      lines.push('## 分栏目轻量 Markdown 入口');
+      for (const r of ROUTE_LIST) {
+        if (r.id === 'overview') continue;
+        lines.push(`- [${r.label}](${getRouteMarkdownUrl(r.id)}): ${r.shortScope}`);
       }
       break;
     }
 
     case 'discography': {
-      lines.push(`## 一、15 张正规录音室专辑全曲目（共 ${stats.albumTracks} 首，零歌词）`);
+      lines.push(`## 一、15张录音室专辑(${stats.albumTracks}曲,零歌词)`);
       for (const album of STUDIO_ALBUMS) {
-        lines.push('');
-        lines.push(`### ${String(album.order).padStart(2, '0')}. 《${album.title}》（${album.englishTitle}）`);
-        lines.push(`- 发行日期：${album.releaseDate} | 厂牌：${album.label} | 语言：${album.language}${album.editionNote ? ` | 备注：${album.editionNote}` : ''}`);
-        lines.push(`- 专辑概述：${album.conceptSummary}`);
-        if (album.gmaHighlights?.length) {
-          lines.push(`- 金曲奖亮点：${album.gmaHighlights.join('；')}`);
-        }
-        lines.push('');
-        lines.push('| 序号 | 曲目 | 英文名 | 合作歌手 | JJ 参与角色 | 备注 |');
-        lines.push('| --- | --- | --- | --- | --- | --- |');
+        lines.push(
+          '',
+          `### ${String(album.order).padStart(2, '0')}.《${album.title}》(${album.englishTitle}) | ${album.releaseDate} | ${album.label} | ${album.language}`
+        );
+        lines.push(
+          album.conceptSummary +
+            (album.gmaHighlights?.length ? ` [金曲:${album.gmaHighlights.join('；')}]` : '')
+        );
+        lines.push(mdRow(['#', '曲目', '英文名', '合作', 'JJ角色', '备注']));
+        lines.push(mdSep(6));
         for (const tr of album.tracks) {
           lines.push(
-            `| ${tr.no} | ${escapeMdCell(tr.title)} | ${escapeMdCell(tr.englishTitle)} | ${escapeMdCell(tr.featuring)} | ${escapeMdCell(tr.jjRoles?.join('/'))} | ${escapeMdCell(tr.note)} |`
+            mdRow([
+              tr.no,
+              tr.title,
+              tr.englishTitle ?? '',
+              tr.featuring ?? '',
+              tr.jjRoles?.join('/') ?? '',
+              tr.note ?? ''
+            ])
           );
         }
       }
-      lines.push('');
-      lines.push(`## 二、其他正式发行（现场 / 精选 / EP / 影音，共 ${OTHER_RELEASES.length} 张）`);
-      lines.push('| 发行日期 | 标题 | 类型 | 厂牌 | 概要 |');
-      lines.push('| --- | --- | --- | --- | --- |');
+      lines.push('', `## 二、其他发行(${OTHER_RELEASES.length}张)`);
+      lines.push(mdRow(['日期', '标题', '类型', '厂牌', '概要']));
+      lines.push(mdSep(5));
       for (const r of OTHER_RELEASES) {
-        lines.push(`| ${r.releaseDate} | 《${escapeMdCell(r.title)}》 | ${r.type} | ${escapeMdCell(r.label)} | ${escapeMdCell(r.summary)} |`);
+        lines.push(mdRow([r.releaseDate, `《${r.title}》`, r.type, r.label, r.summary]));
       }
-      lines.push('');
-      lines.push(`## 三、公开出版书籍 ISBN（共 ${PUBLISHED_BOOKS.length} 部）`);
-      lines.push('| 出版日期 | 书名 | 作者 | 出版社（地区） | ISBN |');
-      lines.push('| --- | --- | --- | --- | --- |');
+      lines.push('', `## 三、出版书籍ISBN(${PUBLISHED_BOOKS.length}部)`);
+      lines.push(mdRow(['日期', '书名', '作者', '出版社', 'ISBN']));
+      lines.push(mdSep(5));
       for (const b of PUBLISHED_BOOKS) {
-        lines.push(`| ${b.publishDate} | 《${escapeMdCell(b.title)}》 | ${escapeMdCell(b.author)} | ${escapeMdCell(b.publisher)}（${escapeMdCell(b.region)}） | ${escapeMdCell(b.isbn)} |`);
+        lines.push(mdRow([b.publishDate, `《${b.title}》`, b.author, `${b.publisher}(${b.region})`, b.isbn]));
       }
-      lines.push('');
-      lines.push(`## 四、影视与综艺公开档案（共 ${SCREEN_WORKS.length} 条）`);
-      lines.push('| 时间 | 类别 | 作品/节目 | 说明 |');
-      lines.push('| --- | --- | --- | --- |');
+      lines.push('', `## 四、影视与综艺(${SCREEN_WORKS.length}条)`);
+      lines.push(mdRow(['时间', '类别', '作品', '说明']));
+      lines.push(mdSep(4));
       for (const w of SCREEN_WORKS) {
-        lines.push(`| ${escapeMdCell(w.dateLabel)} | ${escapeMdCell(w.category)} | ${escapeMdCell(w.title)} | ${escapeMdCell(w.detail)} |`);
+        lines.push(mdRow([w.dateLabel, w.category, w.title, w.detail]));
       }
       break;
     }
 
     case 'tracks': {
-      lines.push(`## 全曲目去重总索引（共 ${unifiedTracks.length} 首：录音室专辑 + 独立/合作单曲 + 《梦想的声音》改编）`);
-      lines.push('');
-      lines.push('| 序 | 曲目 | 英文名 | 收录出处 | 年份 | 类别 | 合作歌手 | JJ 角色 | 备注 |');
-      lines.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+      lines.push(
+        `## 全曲目去重总表(${unifiedTracks.length}首:15张专辑+${stats.standaloneSingles}单曲+${DREAM_VOICE_SONGS.length}梦声改编)`
+      );
+      lines.push(mdRow(['#', '曲目', '英文名', '出处', '年', '类', '合作/JJ/备注']));
+      lines.push(mdSep(7));
       unifiedTracks.forEach((tr, idx) => {
+        const meta = [
+          tr.featuring ? `feat.${tr.featuring}` : '',
+          tr.roles ? `JJ:${tr.roles}` : '',
+          tr.note
+        ]
+          .filter(Boolean)
+          .join('·');
         lines.push(
-          `| ${idx + 1} | ${escapeMdCell(tr.title)} | ${escapeMdCell(tr.englishTitle)} | ${escapeMdCell(tr.sourceTitle)} | ${tr.year} | ${escapeMdCell(tr.category)} | ${escapeMdCell(tr.featuring)} | ${escapeMdCell(tr.roles)} | ${escapeMdCell(tr.note)} |`
+          mdRow([idx + 1, tr.title, tr.englishTitle, tr.sourceTitle, tr.year, tr.category, meta])
         );
       });
-      lines.push('');
-      lines.push(`## 独立与合作单曲完整清单（共 ${STANDALONE_SINGLES.length} 首）`);
-      for (const sg of STANDALONE_SINGLES) {
-        lines.push(`- ${sg.releaseDate} | 《${sg.title}》${sg.featuring ? `（feat. ${sg.featuring}）` : ''} — ${sg.albumNote}`);
-      }
-      lines.push('');
-      lines.push(`## 《梦想的声音》改编舞台完整清单（共 ${DREAM_VOICE_SONGS.length} 首）`);
-      for (const dv of DREAM_VOICE_SONGS) {
-        lines.push(`- ${dv.releaseDate} | 《${dv.title}》（原唱：${dv.originalArtist}，${dv.program}）`);
+      if (albumOverlapSingles.length > 0) {
+        lines.push('', `## 专辑先行/主打单曲首播日期补充(${albumOverlapSingles.length}首已并入上表)`);
+        lines.push(
+          albumOverlapSingles
+            .map((sg) => `${sg.releaseDate}《${sg.title}》(${sg.albumNote})`)
+            .join('；')
+        );
       }
       break;
     }
 
     case 'theory': {
-      lines.push(`## 跨时代代表作客观乐理元数据表（共 ${TRACK_THEORY_PROFILES.length} 首，零曲谱、零 MIDI、零歌词）`);
+      lines.push(`## 代表作客观乐理元数据(${TRACK_THEORY_PROFILES.length}首,零曲谱零MIDI零歌词)`);
       lines.push('');
-      lines.push('| 曲目 | 年份与专辑 | 原调 / 调式 | BPM / 拍号 | 人声音域 | 通用和声进行公式 | 主要乐器编制 |');
-      lines.push('| --- | --- | --- | --- | --- | --- | --- |');
       for (const th of TRACK_THEORY_PROFILES) {
-        const src = th.isStandalone ? `${th.year} · ${th.sourceDisplay}` : `${th.year}${th.sourceDisplay}`;
+        const src = th.isStandalone ? `${th.year}·${th.sourceDisplay}` : `${th.year}${th.sourceDisplay}`;
         lines.push(
-          `| 《${escapeMdCell(th.title)}》 | ${escapeMdCell(src)} | ${escapeMdCell(th.keyLabel)} | ${th.bpm} BPM (${th.timeSignature}) | ${escapeMdCell(th.vocalRange.low)}–${escapeMdCell(th.vocalRange.high)} | ${escapeMdCell(th.harmonyFormula.name)} (${escapeMdCell(th.harmonyFormula.roman)}) | ${escapeMdCell(th.instrumentation.join('、'))} |`
+          `### 《${th.title}》(${src})`,
+          `- 调性:${th.keyLabel}(${th.modulationNote}) | 速度:${th.bpm}BPM ${th.timeSignature}(${th.tempoFeel}) | 音域:${th.vocalRange.low}-${th.vocalRange.high}(${th.vocalRange.note})`,
+          `- 和声:${th.harmonyFormula.name}(${th.harmonyFormula.roman};${th.harmonyFormula.chordsInKey.join('-')}) | 编制:${th.instrumentation.join('、')} | 风格:${th.styleTags.join('/')}`,
+          `- 注记:${th.theoryNote}`,
+          ''
         );
-      }
-      lines.push('');
-      lines.push('## 逐曲客观乐理笔记');
-      for (const th of TRACK_THEORY_PROFILES) {
-        const src = th.isStandalone ? `${th.year} · ${th.sourceDisplay}` : `${th.year}${th.sourceDisplay}`;
-        lines.push(`### 《${th.title}》（${src}）`);
-        lines.push(`- 调性与转调：${th.keyLabel}；${th.modulationNote}`);
-        lines.push(`- 速度与律动：${th.bpm} BPM · ${th.timeSignature} · ${th.tempoFeel}`);
-        lines.push(`- 人声音域跨度：${th.vocalRange.low}–${th.vocalRange.high}（${th.vocalRange.note}）`);
-        lines.push(`- 通用和声骨架：${th.harmonyFormula.name}（${th.harmonyFormula.roman}；示例调和弦：${th.harmonyFormula.chordsInKey.join(' – ')}）— ${th.harmonyFormula.description}`);
-        lines.push(`- 编制与风格标签：${th.instrumentation.join('、')} | ${th.styleTags.join(' / ')}`);
-        lines.push(`- 客观结构注记：${th.theoryNote}`);
-        lines.push('');
       }
       break;
     }
 
     case 'songwriting': {
-      lines.push(`## 为其他歌手创作与制作完整档案（共 ${SONGWRITING_CREDITS.length} 首；全生涯公开创作 ${stats.totalCareerCreations} 首）`);
-      lines.push('');
-      lines.push('| 年份 | 演唱歌手 | 曲目 | 收录专辑 | 林俊杰参与分工 | 备注 |');
-      lines.push('| --- | --- | --- | --- | --- | --- |');
+      lines.push(
+        `## 为他人创作与制作档案(${SONGWRITING_CREDITS.length}首/全生涯公开创作${stats.totalCareerCreations}首)`
+      );
+      lines.push(mdRow(['年', '歌手', '曲目', '专辑', '分工', '备注']));
+      lines.push(mdSep(6));
       for (const sw of SONGWRITING_CREDITS) {
         const extra = [
           sw.selfCoveredInSheSays ? '《她说》自翻唱' : '',
-          sw.isCoPerform ? '合唱/合作演唱' : '',
+          sw.isCoPerform ? '合唱' : '',
           sw.note ?? ''
         ]
           .filter(Boolean)
           .join('；');
-        lines.push(
-          `| ${sw.year} | ${escapeMdCell(sw.artist)} | 《${escapeMdCell(sw.title)}》 | 《${escapeMdCell(sw.album)}》 | ${escapeMdCell(sw.roles.join('/'))} | ${escapeMdCell(extra)} |`
-        );
+        lines.push(mdRow([sw.year, sw.artist, `《${sw.title}》`, `《${sw.album}》`, sw.roles.join('/'), extra]));
       }
       break;
     }
 
     case 'tours': {
-      lines.push(`## 一、世界巡回演唱会总览（6 大系列 / ${CONCERT_TOURS.length} 阶段，共 ${stats.totalTourShows} 场）`);
-      lines.push('');
-      lines.push('| 序 | 巡演名称 | 英文名 | 时间跨度 | 场次 | 城市数 | 备注 |');
-      lines.push('| --- | --- | --- | --- | --- | --- | --- |');
+      lines.push(`## 一、世界巡演总览(6系列/${CONCERT_TOURS.length}阶段,共${stats.totalTourShows}场)`);
+      lines.push(mdRow(['序', '巡演', '英文名', '时间', '场', '城', '备注']));
+      lines.push(mdSep(7));
       for (const t of CONCERT_TOURS) {
-        lines.push(`| ${t.order} | ${escapeMdCell(t.title)} | ${escapeMdCell(t.englishTitle)} | ${escapeMdCell(t.dateRange)} | ${t.totalShows} | ${t.citiesCount} | ${escapeMdCell(t.attendanceNote)} |`);
+        lines.push(
+          mdRow([t.order, t.title, t.englishTitle, t.dateRange, t.totalShows, t.citiesCount, t.attendanceNote ?? ''])
+        );
       }
 
       for (const t of CONCERT_TOURS) {
-        lines.push('');
-        lines.push(`### ${t.order}. ${t.title}（${t.englishTitle}，${t.dateRange}，${t.totalShows} 场）`);
-        lines.push(`- 概述：${t.summary}`);
-        if (t.highlights?.length) {
-          lines.push(`- 亮点：${t.highlights.join('；')}`);
-        }
-        lines.push('');
-        lines.push('| 场次 | 日期 | 国家/地区 | 城市 | 场馆 | 嘉宾/阶段 |');
-        lines.push('| --- | --- | --- | --- | --- | --- |');
+        lines.push('', `### ${t.order}.${t.title}(${t.dateRange},${t.totalShows}场)`);
+        lines.push(t.summary);
+        lines.push(mdRow(['场', '日期', '地区', '城市', '场馆', '阶段/嘉宾']));
+        lines.push(mdSep(6));
         for (const st of t.stops) {
-          const extra = [st.phase, st.guest ? `嘉宾：${st.guest}` : ''].filter(Boolean).join('；');
-          lines.push(
-            `| ${escapeMdCell(st.showNo)} | ${escapeMdCell(st.date)} | ${escapeMdCell(st.region)} | ${escapeMdCell(st.city)} | ${escapeMdCell(st.venue)} | ${escapeMdCell(extra)} |`
-          );
+          const extra = [st.phase, st.guest ? `嘉宾:${st.guest}` : ''].filter(Boolean).join('；');
+          lines.push(mdRow([st.showNo, st.date, st.region, st.city, st.venue, extra]));
         }
       }
 
-      lines.push('');
-      lines.push(`## 二、巡演公开纪录（共 ${TOUR_RECORDS.length} 条）`);
+      lines.push('', `## 二、巡演纪录(${TOUR_RECORDS.length}条)`);
       for (const rec of TOUR_RECORDS) {
-        lines.push(`- ${rec.time} | ${rec.tour}：${rec.record}`);
+        lines.push(`- ${rec.time}|${rec.tour}:${rec.record}`);
       }
 
-      lines.push('');
-      lines.push(`## 三、专场演唱会、线上演唱会与音乐节（共 ${OTHER_CONCERTS.length} 场）`);
-      lines.push('| 日期 | 类别 | 演出名称 | 国家/地区 | 城市 | 场馆 | 备注 |');
-      lines.push('| --- | --- | --- | --- | --- | --- | --- |');
+      lines.push('', `## 三、专场与音乐节(${OTHER_CONCERTS.length}场)`);
+      lines.push(mdRow(['日期', '类', '名称', '城市', '场馆', '备注']));
+      lines.push(mdSep(6));
       for (const oc of OTHER_CONCERTS) {
-        lines.push(`| ${escapeMdCell(oc.date)} | ${escapeMdCell(oc.category)} | ${escapeMdCell(oc.name)} | ${escapeMdCell(oc.region)} | ${escapeMdCell(oc.city)} | ${escapeMdCell(oc.venue)} | ${escapeMdCell(oc.note)} |`);
+        lines.push(mdRow([oc.date, oc.category, oc.name, `${oc.region}·${oc.city}`, oc.venue, oc.note ?? '']));
       }
 
-      lines.push('');
-      lines.push(`## 四、担任其他歌手演唱会嘉宾完整记录（共 ${GUEST_APPEARANCES.length} 次）`);
-      lines.push('| 日期 | 主场歌手 | 演唱会 | 地点 | 演唱曲目 |');
-      lines.push('| --- | --- | --- | --- | --- |');
+      lines.push('', `## 四、演唱会嘉宾(${GUEST_APPEARANCES.length}次)`);
+      lines.push(mdRow(['日期', '歌手', '演唱会', '地点', '曲目']));
+      lines.push(mdSep(5));
       for (const ga of GUEST_APPEARANCES) {
-        lines.push(`| ${escapeMdCell(ga.date)} | ${escapeMdCell(ga.artist)} | 《${escapeMdCell(ga.concert)}》 | ${escapeMdCell(ga.location)} | ${escapeMdCell(ga.songs)} |`);
+        lines.push(mdRow([ga.date, ga.artist, `《${ga.concert}》`, ga.location, ga.songs]));
       }
       break;
     }
 
     case 'awards': {
-      lines.push(`## 一、台湾金曲奖（GMA）完整名录（${stats.gmaWins} 胜 / ${stats.gmaNominations} 项次入围）`);
-      lines.push('');
-      lines.push('| 年份 | 届次 | 奖项类别 | 入围/获奖作品 | 结果 |');
-      lines.push('| --- | --- | --- | --- | --- |');
+      lines.push(`## 一、台湾金曲奖GMA(${stats.gmaWins}胜/${stats.gmaNominations}入围)`);
+      lines.push(mdRow(['年', '届次', '奖项', '作品', '结果']));
+      lines.push(mdSep(5));
       for (const aw of gmaRecords) {
-        lines.push(
-          `| ${aw.year} | ${escapeMdCell(aw.edition)} | ${escapeMdCell(aw.category)} | ${escapeMdCell(aw.work)} | ${aw.outcome === 'won' ? '获奖' : '提名'} |`
-        );
+        lines.push(mdRow([aw.year, aw.edition ?? '', aw.category, aw.work, aw.outcome === 'won' ? '获奖' : '提名']));
       }
 
-      lines.push('');
-      lines.push(`## 二、全部公开奖项与提名完整台账（2003—2026，共 ${AWARD_RECORDS.length} 条）`);
-      lines.push('');
-      lines.push('| 年份 | 颁奖礼/机构 | 届次 | 奖项类别 | 作品/对象 | 结果 | 备注 |');
-      lines.push('| --- | --- | --- | --- | --- | --- | --- |');
+      lines.push('', `## 二、全部奖项台账(2003-${latestYear},共${AWARD_RECORDS.length}条)`);
+      lines.push(mdRow(['年', '颁奖礼', '届次', '奖项', '作品', '结果', '注']));
+      lines.push(mdSep(7));
       for (const aw of AWARD_RECORDS) {
         lines.push(
-          `| ${aw.year} | ${escapeMdCell(aw.ceremony)} | ${escapeMdCell(aw.edition)} | ${escapeMdCell(aw.category)} | ${escapeMdCell(aw.work)} | ${aw.outcome === 'won' ? '获奖' : '提名'} | ${escapeMdCell(aw.note)} |`
+          mdRow([
+            aw.year,
+            aw.ceremony,
+            aw.edition ?? '',
+            aw.category,
+            aw.work,
+            aw.outcome === 'won' ? '获奖' : '提名',
+            aw.note ?? ''
+          ])
         );
       }
       break;
     }
 
     case 'timeline': {
-      lines.push(`## 林俊杰演艺大事记编年体时间轴（1999—2026，共 ${TIMELINE_EVENTS.length} 条）`);
-      lines.push('');
-      lines.push('| 时间 | 分类 | 节点事件 | 客观事实说明 |');
-      lines.push('| --- | --- | --- | --- |');
+      lines.push(`## 演艺大事记(1999-${latestYear},共${TIMELINE_EVENTS.length}条)`);
+      lines.push(mdRow(['时间', '类', '事件', '客观说明']));
+      lines.push(mdSep(4));
       for (const ev of TIMELINE_EVENTS) {
-        lines.push(`| ${escapeMdCell(ev.dateLabel)} | ${escapeMdCell(ev.category)} | ${escapeMdCell(ev.title)} | ${escapeMdCell(ev.summary)} |`);
+        lines.push(mdRow([ev.dateLabel, ev.category, ev.title, ev.summary]));
       }
       break;
     }
 
     case 'briefs': {
-      lines.push(`## 客观公开动态简讯（共 ${NEWS_BRIEFS.length} 条，每条 <= 125 字原创摘要 + 权威来源外链）`);
+      lines.push(`## 客观公开简讯(${NEWS_BRIEFS.length}条,每条<=125字+权威外链)`);
       lines.push('');
       for (const br of NEWS_BRIEFS) {
         lines.push(`### ${br.date} [${br.tag}] ${br.headline}`);
-        lines.push(`${br.summary}`);
-        lines.push(`- 权威来源：[${br.sourceName}](${br.sourceUrl})`);
+        lines.push(`${br.summary} — [${br.sourceName}](${br.sourceUrl})`);
         lines.push('');
       }
       break;
     }
 
     case 'library': {
-      lines.push('## 纯本地浏览器听歌打卡与复古黑胶档案卡工具');
-      lines.push('');
-      lines.push('- **运行方式**：100% 在访问者本地浏览器 `localStorage` 运行，无需注册账号，不向任何服务器上传数据。');
-      lines.push('- **专辑完成率统计**：覆盖全部 15 张录音室专辑与去重后全部 310+ 首曲目，支持一键标记单曲/整张专辑已听。');
-      lines.push('- **私人收藏与笔记**：可收藏喜爱的作品并撰写仅保存在本地的听歌笔记。');
-      lines.push('- **复古黑胶听歌档案卡（PNG 海报）**：纯浏览器 Canvas 本地渲染个人听歌统计海报，支持一键下载或复制。');
-      lines.push('- **JSON 备份与跨设备恢复**：支持将本地进度导出为 `.json` 文件并在其他浏览器导入恢复。');
-      lines.push('- **PWA 离线查阅**：支持安装为渐进式 Web 应用，离线时仍可浏览缓存的纯文字档案。');
+      lines.push('## 纯本地浏览器听歌打卡与黑胶海报工具');
+      lines.push('- 运行方式：100% 浏览器 `localStorage` 本地存储，零账号、零云端上传。');
+      lines.push(`- 覆盖范围：全部 ${stats.studioAlbums} 张正规专辑与 ${stats.unifiedTracks} 首去重曲目。`);
+      lines.push('- 核心功能：听歌完成率统计、私人收藏与笔记、Canvas 黑胶听歌档案卡（PNG）、JSON 导入/导出与 PWA 离线查阅。');
       break;
     }
 
     case 'compliance': {
       lines.push('## 一、五项纯文字法律合规准则');
-      lines.push('');
       for (const pillar of COMPLIANCE_PILLARS) {
-        lines.push(`### ${pillar.no}. ${pillar.title} — ${pillar.policy}`);
+        lines.push(`### ${pillar.no}.${pillar.title} — ${pillar.policy}`);
         for (const d of pillar.details) {
           lines.push(`- ${d}`);
         }
-        lines.push('');
       }
-      lines.push('## 二、正版授权收听与公开核对来源');
+      lines.push('', '## 二、正版授权与核对来源');
       for (const plat of OFFICIAL_PLATFORMS) {
         lines.push(`- [${plat.name}](${plat.url})（${plat.badge}）：${plat.description}`);
       }
-      lines.push('');
-      lines.push('## 三、开源共创、事实勘误与侵权下架通道');
-      lines.push(`- GitHub 开源仓库：${GITHUB_REPO_META.repoUrl}`);
-      lines.push(`- 资料补充与事实勘误（GitHub Issue）：${SITE_META.githubCorrectionUrl}`);
-      lines.push(`- 版权下架与合规联系（GitHub Issue）：${SITE_META.githubTakedownUrl}`);
-      lines.push(`- 贡献指南：${SITE_META.githubContributingUrl}`);
+      lines.push('', '## 三、开源与反馈通道');
+      lines.push(`- 仓库：${GITHUB_REPO_META.repoUrl}`);
+      lines.push(`- 勘误：${SITE_META.githubCorrectionUrl}`);
+      lines.push(`- 下架：${SITE_META.githubTakedownUrl}`);
+      lines.push(`- 指南：${SITE_META.githubContributingUrl}`);
       break;
     }
   }
@@ -869,6 +834,9 @@ function buildSectionMarkdown(routeMeta, data) {
   return lines.join('\n');
 }
 
+/**
+ * 紧凑无缩进机器可读 JSON 数据集（省流量、零空字段）
+ */
 function buildArchiveSummaryJson(data) {
   const {
     SITE_META,
@@ -891,7 +859,7 @@ function buildArchiveSummaryJson(data) {
   } = data;
 
   return {
-    schemaVersion: '1.1',
+    schemaVersion: '1.2',
     generatedAt: SITE_META.lastUpdated,
     site: {
       domain: SITE_META.domain,
@@ -903,15 +871,16 @@ function buildArchiveSummaryJson(data) {
       isOfficial: false,
       isCommercial: false,
       llmsTxt: 'https://www.linjunjie.net/llms.txt',
-      llmsFullTxt: 'https://www.linjunjie.net/llms-full.txt',
+      feedXml: 'https://www.linjunjie.net/feed.xml',
       sitemapXml: 'https://www.linjunjie.net/sitemap.xml'
     },
     pages: ROUTE_LIST.map((r) => ({
       id: r.id,
       label: r.label,
       url: getRouteCanonicalUrl(r.id),
-      markdownUrl: getRouteMarkdownUrl(r.id),
-      description: r.description
+      md: getRouteMarkdownUrl(r.id),
+      lastmod: r.lastmod,
+      scope: r.shortScope
     })),
     github: {
       repoUrl: GITHUB_REPO_META.repoUrl,
@@ -924,58 +893,67 @@ function buildArchiveSummaryJson(data) {
     },
     artist: OBJECTIVE_PROFILE,
     stats,
-    studioAlbums: STUDIO_ALBUMS.map((album) => ({
-      order: album.order,
-      catalogNo: album.catalogNo,
-      title: album.title,
-      englishTitle: album.englishTitle,
-      releaseDate: album.releaseDate,
-      label: album.label,
-      language: album.language,
-      trackCount: album.tracks.length,
-      gmaHighlights: album.gmaHighlights ?? [],
-      tracks: album.tracks.map((tr) => ({
-        no: tr.no,
-        title: tr.title,
-        englishTitle: tr.englishTitle,
-        featuring: tr.featuring,
-        jjRoles: tr.jjRoles ?? []
-      }))
-    })),
-    recentSingles: STANDALONE_SINGLES.filter((s) => s.year >= 2024).map((s) => ({
-      title: s.title,
-      releaseDate: s.releaseDate,
-      featuring: s.featuring,
-      albumNote: s.albumNote
-    })),
+    studioAlbums: STUDIO_ALBUMS.map((album) =>
+      omitEmpty({
+        order: album.order,
+        catalogNo: album.catalogNo,
+        title: album.title,
+        en: album.englishTitle,
+        date: album.releaseDate,
+        label: album.label,
+        lang: album.language,
+        gma: album.gmaHighlights,
+        tracks: album.tracks.map((tr) =>
+          omitEmpty({
+            no: tr.no,
+            title: tr.title,
+            en: tr.englishTitle,
+            feat: tr.featuring,
+            jj: tr.jjRoles
+          })
+        )
+      })
+    ),
+    recentSingles: STANDALONE_SINGLES.filter((s) => s.year >= 2024).map((s) =>
+      omitEmpty({
+        title: s.title,
+        date: s.releaseDate,
+        feat: s.featuring,
+        note: s.albumNote
+      })
+    ),
     musicTheoryProfiles: TRACK_THEORY_PROFILES.map((th) => ({
-      trackId: th.trackId,
+      id: th.trackId,
       title: th.title,
-      albumTitle: th.albumTitle,
+      album: th.albumTitle,
       year: th.year,
-      keyLabel: th.keyLabel,
+      key: th.keyLabel,
       bpm: th.bpm,
-      timeSignature: th.timeSignature,
-      vocalRange: `${th.vocalRange.low}-${th.vocalRange.high}`,
-      harmonyFormula: `${th.harmonyFormula.name} (${th.harmonyFormula.roman})`,
-      instrumentation: th.instrumentation
+      sig: th.timeSignature,
+      range: `${th.vocalRange.low}-${th.vocalRange.high}`,
+      harmony: `${th.harmonyFormula.name}(${th.harmonyFormula.roman})`,
+      inst: th.instrumentation
     })),
-    concertTours: CONCERT_TOURS.map((tour) => ({
-      order: tour.order,
-      title: tour.title,
-      englishTitle: tour.englishTitle,
-      dateRange: tour.dateRange,
-      totalShows: tour.totalShows,
-      citiesCount: tour.citiesCount,
-      attendanceNote: tour.attendanceNote
-    })),
-    goldenMelodyAwards: gmaRecords.map((a) => ({
-      year: a.year,
-      edition: a.edition,
-      category: a.category,
-      work: a.work,
-      outcome: a.outcome
-    })),
+    concertTours: CONCERT_TOURS.map((tour) =>
+      omitEmpty({
+        order: tour.order,
+        title: tour.title,
+        en: tour.englishTitle,
+        span: tour.dateRange,
+        shows: tour.totalShows,
+        cities: tour.citiesCount,
+        note: tour.attendanceNote
+      })
+    ),
+    goldenMelodyAwards: gmaRecords.map((a) =>
+      omitEmpty({
+        year: a.year,
+        ed: a.edition,
+        cat: a.category,
+        work: a.work,
+        out: a.outcome
+      })
+    ),
     recentBriefs: NEWS_BRIEFS,
     books: PUBLISHED_BOOKS,
     faqs: ARCHIVE_FAQS,
@@ -992,27 +970,33 @@ function buildArchiveSummaryJson(data) {
   };
 }
 
+/**
+ * 精准分页面 lastmod 的 sitemap.xml（仅收录规范 HTML 页面 + 极简 /llms.txt，保护搜索抓取预算）
+ */
 function buildSitemapXml(data) {
   const { ROUTE_LIST, getRouteCanonicalUrl, SITE_META } = data;
-  const lastUpdated = SITE_META.lastUpdated;
 
   const pageUrls = ROUTE_LIST.map((r) => ({
     loc: getRouteCanonicalUrl(r.id),
+    lastmod: r.lastmod,
     priority: r.sitemapPriority,
     changefreq: r.changefreq
   }));
 
   const machineUrls = [
-    { loc: 'https://www.linjunjie.net/llms.txt', priority: '0.8', changefreq: 'weekly' },
-    { loc: 'https://www.linjunjie.net/llms-full.txt', priority: '0.8', changefreq: 'weekly' },
-    { loc: 'https://www.linjunjie.net/archive-summary.json', priority: '0.7', changefreq: 'weekly' }
+    {
+      loc: 'https://www.linjunjie.net/llms.txt',
+      lastmod: SITE_META.lastUpdated,
+      priority: '0.6',
+      changefreq: 'weekly'
+    }
   ];
 
   const items = [...pageUrls, ...machineUrls]
     .map(
       (u) => `  <url>
     <loc>${u.loc}</loc>
-    <lastmod>${lastUpdated}</lastmod>
+    <lastmod>${u.lastmod}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>
   </url>`
@@ -1023,6 +1007,43 @@ function buildSitemapXml(data) {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${items}
 </urlset>
+`;
+}
+
+/**
+ * 轻量 Atom 1.0 订阅源（便于搜索引擎与智能体低流量增量发现最新更新）
+ */
+function buildAtomFeedXml(data) {
+  const { SITE_META, NEWS_BRIEFS } = data;
+  const updatedIso = `${SITE_META.lastUpdated}T00:00:00+08:00`;
+
+  const entries = NEWS_BRIEFS.map((br) => {
+    const entryUpdated = `${br.date}T00:00:00+08:00`;
+    return `  <entry>
+    <id>https://www.linjunjie.net/briefs#${escapeXml(br.id)}</id>
+    <title>${escapeXml(`[${br.tag}] ${br.headline}`)}</title>
+    <updated>${entryUpdated}</updated>
+    <link rel="alternate" type="text/html" href="https://www.linjunjie.net/briefs" />
+    <link rel="related" href="${escapeXml(br.sourceUrl)}" title="${escapeXml(br.sourceName)}" />
+    <category term="${escapeXml(br.tag)}" />
+    <summary type="text">${escapeXml(`${br.summary}（来源：${br.sourceName}）`)}</summary>
+  </entry>`;
+  }).join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-Hans">
+  <id>https://www.linjunjie.net/feed.xml</id>
+  <title>${escapeXml(`${SITE_META.title} · 客观动态更新`)}</title>
+  <subtitle>${escapeXml(SITE_META.mandatoryDisclaimer)}</subtitle>
+  <updated>${updatedIso}</updated>
+  <link rel="self" type="application/atom+xml" href="https://www.linjunjie.net/feed.xml" />
+  <link rel="alternate" type="text/html" href="https://www.linjunjie.net/briefs" />
+  <author>
+    <name>www.linjunjie.net 开源社区（非官方资料整理站）</name>
+    <uri>${escapeXml(SITE_META.githubRepoUrl)}</uri>
+  </author>
+${entries}
+</feed>
 `;
 }
 
@@ -1040,6 +1061,7 @@ function buildRouteJsonLdGraph(routeMeta, data) {
     ARCHIVE_FAQS,
     getRouteCanonicalUrl,
     getRouteMarkdownUrl,
+    latestYear,
     stats
   } = data;
 
@@ -1105,7 +1127,7 @@ function buildRouteJsonLdGraph(routeMeta, data) {
     description: routeMeta.description,
     inLanguage: 'zh-Hans',
     isAccessibleForFree: true,
-    dateModified: SITE_META.lastUpdated,
+    dateModified: routeMeta.lastmod,
     isPartOf: { '@id': 'https://www.linjunjie.net/#website' },
     about: { '@id': 'https://www.linjunjie.net/#jjlin' },
     encoding: {
@@ -1144,23 +1166,23 @@ function buildRouteJsonLdGraph(routeMeta, data) {
         {
           '@type': 'Dataset',
           '@id': 'https://www.linjunjie.net/#dataset',
-          name: '林俊杰（JJ Lin）公开音乐作品、巡演与奖项纯文字客观档案数据集（2000—2026）',
+          name: `林俊杰（JJ Lin）公开音乐作品、巡演与奖项纯文字客观档案数据集（2000—${latestYear}）`,
           description: `包含 ${stats.studioAlbums} 张录音室专辑 ${stats.albumTracks} 首曲目、${stats.standaloneSingles} 首单曲、${stats.dreamVoiceSongs} 首改编现场、${stats.musicTheoryProfiles} 首乐理元数据、${stats.songwritingCredits} 首幕后创作、${stats.totalTourShows} 场世界巡演逐场台账与 ${stats.totalAwards} 条奖项记录。纯客观事实目录，零歌词、零盗版外链、开源免费访问。`,
           url: 'https://www.linjunjie.net/',
           inLanguage: 'zh-Hans',
           isAccessibleForFree: true,
-          dateModified: SITE_META.lastUpdated,
+          dateModified: routeMeta.lastmod,
           keywords: routeMeta.keywords.split(','),
           distribution: [
             {
               '@type': 'DataDownload',
-              encodingFormat: 'application/json',
-              contentUrl: 'https://www.linjunjie.net/archive-summary.json'
+              encodingFormat: 'text/plain',
+              contentUrl: 'https://www.linjunjie.net/llms.txt'
             },
             {
               '@type': 'DataDownload',
-              encodingFormat: 'text/plain',
-              contentUrl: 'https://www.linjunjie.net/llms-full.txt'
+              encodingFormat: 'application/json',
+              contentUrl: 'https://www.linjunjie.net/archive-summary.json'
             },
             {
               '@type': 'DataDownload',
@@ -1255,7 +1277,7 @@ function buildRouteJsonLdGraph(routeMeta, data) {
         url: canonicalUrl,
         inLanguage: 'zh-Hans',
         isAccessibleForFree: true,
-        dateModified: SITE_META.lastUpdated,
+        dateModified: routeMeta.lastmod,
         distribution: [
           { '@type': 'DataDownload', encodingFormat: 'text/markdown', contentUrl: mdUrl }
         ],
@@ -1272,7 +1294,7 @@ function buildRouteJsonLdGraph(routeMeta, data) {
         url: canonicalUrl,
         inLanguage: 'zh-Hans',
         isAccessibleForFree: true,
-        dateModified: SITE_META.lastUpdated,
+        dateModified: routeMeta.lastmod,
         distribution: [
           { '@type': 'DataDownload', encodingFormat: 'text/markdown', contentUrl: mdUrl }
         ],
@@ -1289,7 +1311,7 @@ function buildRouteJsonLdGraph(routeMeta, data) {
         url: canonicalUrl,
         inLanguage: 'zh-Hans',
         isAccessibleForFree: true,
-        dateModified: SITE_META.lastUpdated,
+        dateModified: routeMeta.lastmod,
         distribution: [
           { '@type': 'DataDownload', encodingFormat: 'text/markdown', contentUrl: mdUrl }
         ],
@@ -1324,12 +1346,12 @@ function buildRouteJsonLdGraph(routeMeta, data) {
       graph.push({
         '@type': 'Dataset',
         '@id': `${canonicalUrl}#dataset`,
-        name: `林俊杰公开奖项与提名完整台账（2003—2026，共 ${stats.totalAwards} 条，含台湾金曲奖 ${stats.gmaWins} 胜 / ${stats.gmaNominations} 入围）`,
+        name: `林俊杰公开奖项与提名完整台账（2003—${latestYear}，共 ${stats.totalAwards} 条，含台湾金曲奖 ${stats.gmaWins} 胜 / ${stats.gmaNominations} 入围）`,
         description: routeMeta.description,
         url: canonicalUrl,
         inLanguage: 'zh-Hans',
         isAccessibleForFree: true,
-        dateModified: SITE_META.lastUpdated,
+        dateModified: routeMeta.lastmod,
         distribution: [
           { '@type': 'DataDownload', encodingFormat: 'text/markdown', contentUrl: mdUrl }
         ],
@@ -1341,7 +1363,7 @@ function buildRouteJsonLdGraph(routeMeta, data) {
       graph.push({
         '@type': 'ItemList',
         '@id': `${canonicalUrl}#timeline`,
-        name: `林俊杰 1999—2026 演艺大事记（共 ${TIMELINE_EVENTS.length} 条）`,
+        name: `林俊杰 1999—${latestYear} 演艺大事记（共 ${TIMELINE_EVENTS.length} 条）`,
         numberOfItems: TIMELINE_EVENTS.length,
         itemListOrder: 'https://schema.org/ItemListOrderAscending',
         itemListElement: TIMELINE_EVENTS.map((ev, idx) => ({
@@ -1444,6 +1466,8 @@ function buildStaticRouteHtml(routeMeta, data) {
     unifiedTracks,
     gmaRecords,
     getRouteMarkdownUrl,
+    latestYear,
+    spanCompact,
     stats
   } = data;
 
@@ -1493,7 +1517,7 @@ function buildStaticRouteHtml(routeMeta, data) {
 
       bodyHtml = `<section>
 <h1>${escapeHtml(SITE_META.title)}（${escapeHtml(SITE_META.subtitle)}）</h1>
-<p>系统整理新加坡唱作歌手${escapeHtml(OBJECTIVE_PROFILE.nameZh)}（${escapeHtml(OBJECTIVE_PROFILE.nameEn)}）自 1999 年发掘与 2003 年正式出道至 2026 年底的公开客观音乐档案：${stats.studioAlbums} 张录音室专辑（${stats.albumTracks} 首曲目）、${stats.otherReleases} 张现场/精选/EP、${stats.standaloneSingles} 首单曲、${stats.dreamVoiceSongs} 首《梦想的声音》改编、${stats.musicTheoryProfiles} 首乐理元数据、${stats.songwritingCredits} 首为他人创作、${stats.totalTourShows} 场世界巡演逐场明细、${stats.totalAwards} 条奖项台账（含台湾金曲奖 ${stats.gmaWins} 胜 / ${stats.gmaNominations} 入围）。最近核对更新：${escapeHtml(SITE_META.lastUpdated)}。</p>
+<p>系统整理新加坡唱作歌手${escapeHtml(OBJECTIVE_PROFILE.nameZh)}（${escapeHtml(OBJECTIVE_PROFILE.nameEn)}）自 1999 年发掘与 2003 年正式出道至今（${escapeHtml(SITE_META.coverageSpan)}）的公开客观音乐档案：${stats.studioAlbums} 张录音室专辑（${stats.albumTracks} 首曲目）、${stats.otherReleases} 张现场/精选/EP、${stats.standaloneSingles} 首单曲、${stats.dreamVoiceSongs} 首《梦想的声音》改编、${stats.musicTheoryProfiles} 首乐理元数据、${stats.songwritingCredits} 首为他人创作、${stats.totalTourShows} 场世界巡演逐场明细、${stats.totalAwards} 条奖项台账（含台湾金曲奖 ${stats.gmaWins} 胜 / ${stats.gmaNominations} 入围）。最近核对更新：${escapeHtml(SITE_META.lastUpdated)}。</p>
 </section>
 <section>
 <h2>15 张正规录音室专辑目录（2003—2023）</h2>
@@ -1501,7 +1525,7 @@ function buildStaticRouteHtml(routeMeta, data) {
 <p><a href="/discography">查看全部 15 张专辑完整逐曲目录、出版书目与影视综艺 →</a></p>
 </section>
 <section>
-<h2>近期单曲发行（2024—2026）</h2>
+<h2>近期单曲发行（2024—${escapeHtml(latestYear)}）</h2>
 <ul>${recentSinglesList}</ul>
 <p><a href="/tracks">查看全部 ${stats.unifiedTracks} 首去重全曲目统一索引 →</a></p>
 </section>
@@ -1557,7 +1581,7 @@ function buildStaticRouteHtml(routeMeta, data) {
           `<tr><td>${escapeHtml(w.dateLabel)}</td><td>${escapeHtml(w.category)}</td><td>${escapeHtml(w.title)}</td><td>${escapeHtml(w.detail)}</td></tr>`
       ).join('');
 
-      bodyHtml = `<h1>林俊杰专辑全集与公开出版档案（2003—2026）</h1>
+      bodyHtml = `<h1>林俊杰专辑全集与公开出版档案（${escapeHtml(spanCompact)}）</h1>
 <p>${escapeHtml(routeMeta.description)}</p>
 <section><h2>一、15 张正规录音室专辑完整曲目（共 ${stats.albumTracks} 首，零歌词）</h2>${albumSections}</section>
 <section><h2>二、其他正式发行（共 ${OTHER_RELEASES.length} 张）</h2><table><thead><tr><th>日期</th><th>名称</th><th>类型</th><th>厂牌</th><th>概要</th></tr></thead><tbody>${otherRows}</tbody></table></section>
@@ -1658,7 +1682,7 @@ ${tourSections}
           `<tr><td>${aw.year}</td><td>${escapeHtml(aw.ceremony)}${aw.edition ? ` ${escapeHtml(aw.edition)}` : ''}</td><td>${escapeHtml(aw.category)}</td><td>${escapeHtml(aw.work)}</td><td>${aw.outcome === 'won' ? '获奖' : '提名'}</td></tr>`
       ).join('');
 
-      bodyHtml = `<h1>林俊杰奖项与荣誉完整台账（2003—2026，共 ${AWARD_RECORDS.length} 条）</h1>
+      bodyHtml = `<h1>林俊杰奖项与荣誉完整台账（${escapeHtml(spanCompact)}，共 ${AWARD_RECORDS.length} 条）</h1>
 <p>${escapeHtml(routeMeta.description)}</p>
 <section><h2>一、台湾金曲奖（GMA）完整名录（${stats.gmaWins} 胜 / ${stats.gmaNominations} 入围）</h2><table><thead><tr><th>年份</th><th>届次</th><th>奖项类别</th><th>作品</th><th>结果</th></tr></thead><tbody>${gmaRows}</tbody></table></section>
 <section><h2>二、全部公开颁奖礼获奖与提名台账（${AWARD_RECORDS.length} 条）</h2><table><thead><tr><th>年份</th><th>颁奖礼</th><th>奖项类别</th><th>作品/对象</th><th>结果</th></tr></thead><tbody>${allRows}</tbody></table></section>`;
@@ -1671,7 +1695,7 @@ ${tourSections}
           `<tr><td>${escapeHtml(ev.dateLabel)}</td><td>${escapeHtml(ev.category)}</td><td><strong>${escapeHtml(ev.title)}</strong></td><td>${escapeHtml(ev.summary)}</td></tr>`
       ).join('');
 
-      bodyHtml = `<h1>林俊杰演艺大事记编年体时间轴（1999—2026，共 ${TIMELINE_EVENTS.length} 条）</h1>
+      bodyHtml = `<h1>林俊杰演艺大事记编年体时间轴（1999—${escapeHtml(latestYear)}，共 ${TIMELINE_EVENTS.length} 条）</h1>
 <p>${escapeHtml(routeMeta.description)}</p>
 <table><thead><tr><th>时间</th><th>类型</th><th>里程碑事件</th><th>客观说明</th></tr></thead><tbody>${rows}</tbody></table>`;
       break;
@@ -1683,7 +1707,7 @@ ${tourSections}
           `<article><h2>${escapeHtml(br.date)} [${escapeHtml(br.tag)}] ${escapeHtml(br.headline)}</h2><p>${escapeHtml(br.summary)}</p><p>权威来源：<a href="${escapeHtml(br.sourceUrl)}" rel="noopener noreferrer">${escapeHtml(br.sourceName)}</a></p></article>`
       ).join('');
 
-      bodyHtml = `<h1>林俊杰客观公开动态简讯（2024—2026，共 ${NEWS_BRIEFS.length} 条）</h1>
+      bodyHtml = `<h1>林俊杰客观公开动态简讯（2024—${escapeHtml(latestYear)}，共 ${NEWS_BRIEFS.length} 条）</h1>
 <p>${escapeHtml(routeMeta.description)}</p>
 ${items}`;
       break;
@@ -1735,7 +1759,7 @@ ${navHtml}
 ${bodyHtml}
 </main>
 <footer style="margin-top:32px;padding-top:16px;border-top:1px solid #ddd;font-size:13px;color:#555;">
-<p>机器可读与 Agent 端点：<a href="${escapeHtml(mdUrl)}">本页纯 Markdown 版 (${escapeHtml(routeMeta.markdownPath)})</a> · <a href="https://www.linjunjie.net/llms.txt">llms.txt</a> · <a href="https://www.linjunjie.net/llms-full.txt">llms-full.txt</a> · <a href="https://www.linjunjie.net/archive-summary.json">archive-summary.json</a> · <a href="${escapeHtml(GITHUB_REPO_META.repoUrl)}" rel="noopener noreferrer">GitHub 开源仓库</a></p>
+<p>Agent 精简端点：<a href="${escapeHtml(mdUrl)}">本页精简 Markdown (${escapeHtml(routeMeta.markdownPath)})</a> · <a href="https://www.linjunjie.net/llms.txt">llms.txt</a> · <a href="https://www.linjunjie.net/feed.xml">Atom 更新源</a> · <a href="https://www.linjunjie.net/archive-summary.json">JSON</a> · <a href="${escapeHtml(GITHUB_REPO_META.repoUrl)}" rel="noopener noreferrer">GitHub</a></p>
 </footer>
 </div>`;
 }
@@ -1772,6 +1796,11 @@ function renderRouteHtmlDocument(baseHtml, routeMeta, data) {
   );
   html = replaceTag(
     html,
+    /<link\b[^>]*\btype="application\/atom\+xml"[^>]*>/i,
+    `<link rel="alternate" type="application/atom+xml" title="林俊杰音乐文字档案 · 动态更新订阅 (Atom)" href="https://www.linjunjie.net/feed.xml" />`
+  );
+  html = replaceTag(
+    html,
     /<meta\b[^>]*\bproperty="og:url"[^>]*>/i,
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`
   );
@@ -1796,7 +1825,7 @@ function renderRouteHtmlDocument(baseHtml, routeMeta, data) {
     `<meta name="twitter:description" content="${descEsc}" />`
   );
 
-  const jsonLdScript = `<script type="application/ld+json" id="archive-jsonld">\n${safeJsonLd(buildRouteJsonLdGraph(routeMeta, data))}\n    </script>`;
+  const jsonLdScript = `<script type="application/ld+json" id="archive-jsonld">${safeCompactJsonLd(buildRouteJsonLdGraph(routeMeta, data))}</script>`;
   html = replaceTag(
     html,
     /<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/i,
@@ -1813,34 +1842,83 @@ function renderRouteHtmlDocument(baseHtml, routeMeta, data) {
   return html;
 }
 
+function verifyPrerenderedHtml(html, routeMeta, data) {
+  const canonicalUrl = data.getRouteCanonicalUrl(routeMeta.id);
+  const mdUrl = data.getRouteMarkdownUrl(routeMeta.id);
+  const errors = [];
+
+  if (!html.includes('<div id="root"><div class="seo-prerender"')) {
+    errors.push(`dist/${routeMeta.htmlFile} 缺少静态预渲染主体`);
+  }
+  if (!html.includes(`<link rel="canonical" href="${canonicalUrl}"`)) {
+    errors.push(`dist/${routeMeta.htmlFile} canonical 不匹配 ${canonicalUrl}`);
+  }
+  if (!html.includes(`href="${mdUrl}"`)) {
+    errors.push(`dist/${routeMeta.htmlFile} 缺少 text/markdown 镜像链接 ${mdUrl}`);
+  }
+  if (!html.includes('href="https://www.linjunjie.net/feed.xml"')) {
+    errors.push(`dist/${routeMeta.htmlFile} 缺少 Atom 订阅源链接`);
+  }
+  if (html.includes('www.linjunjie.net/#/')) {
+    errors.push(`dist/${routeMeta.htmlFile} 出现禁止的 Hash 路由（#/）`);
+  }
+  const ldMatch = html.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/i);
+  if (!ldMatch) {
+    errors.push(`dist/${routeMeta.htmlFile} 缺少 JSON-LD 结构化数据`);
+  } else {
+    try {
+      JSON.parse(ldMatch[1]);
+    } catch (e) {
+      errors.push(`dist/${routeMeta.htmlFile} JSON-LD 语法非法: ${e.message}`);
+    }
+  }
+  if (errors.length > 0) {
+    throw new Error(`SEO 静态预渲染自检失败:\n  - ${errors.join('\n  - ')}`);
+  }
+}
+
 function main() {
   const data = loadAllArchiveData();
 
   if (!POSTBUILD) {
-    fs.writeFileSync(path.join(ROOT, 'public/llms.txt'), buildLlmsTxt(data), 'utf8');
-    fs.writeFileSync(path.join(ROOT, 'public/llms-full.txt'), buildLlmsFullTxt(data), 'utf8');
-    fs.writeFileSync(
-      path.join(ROOT, 'public/archive-summary.json'),
-      JSON.stringify(buildArchiveSummaryJson(data), null, 2) + '\n',
-      'utf8'
-    );
-    fs.writeFileSync(path.join(ROOT, 'public/sitemap.xml'), buildSitemapXml(data), 'utf8');
+    const sizes = { sectionMd: {}, summaryJson: 0, llmsFull: 0, feedXml: 0 };
 
+    // 1. 先生成分栏目精简 Markdown，记录真实体积供 llms.txt 精确标注
     for (const routeMeta of data.ROUTE_LIST) {
+      const mdContent = buildSectionMarkdown(routeMeta, data);
       const mdFilename = routeMeta.markdownPath.replace(/^\//, '');
-      fs.writeFileSync(
-        path.join(ROOT, 'public', mdFilename),
-        buildSectionMarkdown(routeMeta, data),
-        'utf8'
-      );
+      fs.writeFileSync(path.join(ROOT, 'public', mdFilename), mdContent, 'utf8');
+      sizes.sectionMd[routeMeta.id] = Buffer.byteLength(mdContent, 'utf8');
     }
 
-    console.log('✅ 已生成全站 SEO / AIEO / AgentEO 公开静态资源：');
-    console.log('  ✓ public/llms.txt');
-    console.log('  ✓ public/llms-full.txt');
-    console.log('  ✓ public/archive-summary.json');
-    console.log('  ✓ public/sitemap.xml');
-    console.log(`  ✓ public/*.md（共 ${data.ROUTE_LIST.length} 个分栏目零截断 Markdown 镜像）`);
+    // 2. 生成压缩 JSON、全量快照与 Atom 订阅源
+    const summaryJsonText = JSON.stringify(buildArchiveSummaryJson(data)) + '\n';
+    fs.writeFileSync(path.join(ROOT, 'public/archive-summary.json'), summaryJsonText, 'utf8');
+    sizes.summaryJson = Buffer.byteLength(summaryJsonText, 'utf8');
+
+    const llmsFullText = buildLlmsFullTxt(data);
+    fs.writeFileSync(path.join(ROOT, 'public/llms-full.txt'), llmsFullText, 'utf8');
+    sizes.llmsFull = Buffer.byteLength(llmsFullText, 'utf8');
+
+    const feedXmlText = buildAtomFeedXml(data);
+    fs.writeFileSync(path.join(ROOT, 'public/feed.xml'), feedXmlText, 'utf8');
+    sizes.feedXml = Buffer.byteLength(feedXmlText, 'utf8');
+
+    // 3. 最后生成极简总索引 llms.txt 与精准分路由 lastmod 的 sitemap.xml
+    const llmsTxtText = buildLlmsTxt(data, sizes);
+    fs.writeFileSync(path.join(ROOT, 'public/llms.txt'), llmsTxtText, 'utf8');
+    fs.writeFileSync(path.join(ROOT, 'public/sitemap.xml'), buildSitemapXml(data), 'utf8');
+
+    const totalMdBytes = Object.values(sizes.sectionMd).reduce((a, b) => a + b, 0);
+    console.log('✅ 已生成全站 SEO / AIEO / AgentEO 精简公开静态资源：');
+    console.log(`  ✓ public/llms.txt (${formatKb(Buffer.byteLength(llmsTxtText, 'utf8'))})`);
+    console.log(`  ✓ public/llms-full.txt (${formatKb(sizes.llmsFull)})`);
+    console.log(`  ✓ public/archive-summary.json (${formatKb(sizes.summaryJson)}, compact minified)`);
+    console.log(`  ✓ public/feed.xml (${formatKb(sizes.feedXml)}, Atom 1.0)`);
+    console.log(`  ✓ public/sitemap.xml (${data.ROUTE_LIST.length} HTML routes with per-route lastmod + llms.txt)`);
+    console.log(
+      `  ✓ public/*.md（共 ${data.ROUTE_LIST.length} 个分栏目精简 Markdown，合计 ${formatKb(totalMdBytes)}）`
+    );
     return;
   }
 
@@ -1853,14 +1931,17 @@ function main() {
   for (const routeMeta of data.ROUTE_LIST) {
     const outPath = path.join(ROOT, 'dist', routeMeta.htmlFile);
     const rendered = renderRouteHtmlDocument(baseTemplate, routeMeta, data);
+    verifyPrerenderedHtml(rendered, routeMeta, data);
     fs.writeFileSync(outPath, rendered, 'utf8');
   }
 
   console.log(
-    `✅ 已为全部 ${data.ROUTE_LIST.length} 个干净路径生成独立静态预渲染 HTML 与专属 Schema.org JSON-LD：`
+    `✅ 已为全部 ${data.ROUTE_LIST.length} 个干净路径生成并通过预渲染 HTML / JSON-LD / Canonical 自检：`
   );
   for (const routeMeta of data.ROUTE_LIST) {
-    console.log(`  ✓ dist/${routeMeta.htmlFile}  ->  ${data.getRouteCanonicalUrl(routeMeta.id)}`);
+    console.log(
+      `  ✓ dist/${routeMeta.htmlFile}  ->  ${data.getRouteCanonicalUrl(routeMeta.id)} (lastmod ${routeMeta.lastmod})`
+    );
   }
 }
 

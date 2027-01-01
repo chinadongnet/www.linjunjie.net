@@ -11,7 +11,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { STUDIO_ALBUMS } from '../data/discography';
 import { THEORY_BY_TRACK_ID } from '../data/musicTheory';
-import { ERA_LABELS } from '../data/profile';
+import { ERA_LABELS, SITE_META } from '../data/profile';
 import {
   DREAM_VOICE_SONGS,
   OTHER_RELEASES,
@@ -146,7 +146,7 @@ export function DiscographySection({
           <h1 className="section-title font-serif">{t('专辑与作品全集')}</h1>
           <p className="section-desc">
             {t(
-              `全量收录 2003—2026 年 ${STUDIO_ALBUMS.length} 张正规录音室专辑、${STANDALONE_SINGLES.length} 首官方单曲与合作、${DREAM_VOICE_SONGS.length} 首《梦想的声音》三季改编舞台、${OTHER_RELEASES.length} 张现场/精选/EP/影音/套装专辑，以及 ${PUBLISHED_BOOKS.length} 条完整 ISBN 出版书目与 ${SCREEN_WORKS.length} 条影视综艺配乐档案。`
+              `全量收录 ${SITE_META.coverageSpan.replace(/\s+/g, '')} 年 ${STUDIO_ALBUMS.length} 张正规录音室专辑、${STANDALONE_SINGLES.length} 首官方单曲与合作、${DREAM_VOICE_SONGS.length} 首《梦想的声音》三季改编舞台、${OTHER_RELEASES.length} 张现场/精选/EP/影音/套装专辑，以及 ${PUBLISHED_BOOKS.length} 条完整 ISBN 出版书目与 ${SCREEN_WORKS.length} 条影视综艺配乐档案。`
             )}
           </p>
         </div>

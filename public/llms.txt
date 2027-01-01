@@ -1,69 +1,42 @@
 # 林俊杰音乐文字档案 (www.linjunjie.net)
 
-> 非官方、非商业化、纯文字的新加坡唱作歌手林俊杰（JJ Lin）公开演艺资料整理站（覆盖 2003 — 2026，更新至 2026-12-29）。本站与林俊杰本人及 JFJ Productions 无关，严格遵循零歌词、零全文搬运、零八卦隐私、零盗版外链、零评论区的低风险客观目录规范。
+> 非官方非商业纯文字资料站（2003 — 2027，更新 2027-01-01），与林俊杰及 JFJ Productions 无关；零歌词、零全文搬运、零八卦隐私、零盗版外链、零评论区。
 
-## Machine-Readable Global Endpoints
+## Fetch Policy
 
-- [Full Pure-Text Encyclopedia (llms-full.txt)](https://www.linjunjie.net/llms-full.txt): 完整结构化 Markdown 事实知识库（15张录音室专辑逐曲目录、98首单曲、38首代表作乐理元数据、146首为他人创作、233场巡演概览、金曲奖全记录、演艺大事记与常见问题）
-- [Structured Archive Dataset (archive-summary.json)](https://www.linjunjie.net/archive-summary.json): 机器可读 JSON 数据集（含统计指标、全部页面索引、专辑曲目、最新单曲、乐理参数、巡演阶段、金曲奖台账、客观简讯、出版书目与 FAQ）
-- [XML Sitemap](https://www.linjunjie.net/sitemap.xml): 全站 11 个独立静态页面与数据端点索引地图
+- 查最新动态：看下方 Latest 或仅读 [briefs.md](https://www.linjunjie.net/briefs.md)（5.0KB）。
+- 查专项档案：按需读对应精简 `.md`（零 JS、无截断），避免无必要下载全量 `llms-full.txt`。
 
-## Archive Coverage Snapshot (2026-12-29)
+## Latest (2027-01-01)
 
-- 录音室正规专辑：15 张（共 197 首曲目，标注林俊杰词/曲/编/制作参与角色）
-- 其他正式发行：19 张（现场实录 / 精选 / EP / 影音专辑）
-- 独立与合作单曲：98 首（含 2026 年最新发行）
-- 《梦想的声音》改编现场曲目：37 首（跨专辑/单曲去重全曲目共 310 首）
-- 客观乐理元数据样本：38 首代表作（原调、BPM、拍号、人声音域、乐器编制、通用和声公式，零曲谱零歌词）
-- 为他人创作与制作曲目：146 首（全生涯公开音乐创作总数 378 首）
-- 世界巡回演唱会：6 大系列（7 阶段）共 233 场逐场明细，另录 39 场专场/音乐节与 39 次嘉宾记录
-- 公开奖项与提名台账：482 条（含台湾金曲奖 4 胜 / 22 入围及 2026 年最新纪录）
-- 演艺大事记：27 条（1999—2026）；客观简讯：11 条；出版书籍 ISBN：10 条；影视综艺记录：36 条
+- 2027-01-01 [音乐发行] 2027 元旦零点上线全新单曲《光预告破晓》及官方 MV
+- 2026-12-26 [巡演舞台] 惊喜担任刘德华香港红馆《About Life》演唱会嘉宾
+- 2026-12-25 [音乐发行] 推出全新编曲《江南（王者荣耀特别版）》及官方 MV
 
-## Core Web Pages (Pre-Rendered Static HTML, Clean URLs)
+## Snapshot
 
-- [档案总览](https://www.linjunjie.net/): 非官方、非商业化纯文字音乐资料整理站（www.linjunjie.net）。系统收录新加坡歌手林俊杰（JJ Lin）自2003年出道至2026年的15张录音室专辑完整曲目目录、98首独立单曲、146首为他人创作档案、233场世界巡演逐场年表、482条奖项记录、乐理元数据与正版收听平台入口。不提供歌词、不搬运全文、不涉八卦隐私、不开设评论区。
-- [专辑全集](https://www.linjunjie.net/discography): 林俊杰（JJ Lin）2003—2026 全部 15 张正规录音室专辑逐曲目录（标注词曲编制作角色）、19 张现场/精选/EP/影音发行、10 部出版书籍 ISBN 与 36 条影视综艺公开档案。
-- [全曲目索引](https://www.linjunjie.net/tracks): 跨 15 张录音室专辑、98 首独立与合作单曲及 37 首《梦想的声音》改编舞台的林俊杰全曲目统一检索索引，支持简繁互搜与本地听歌进度打卡（零歌词、正版直链）。
-- [乐理元数据](https://www.linjunjie.net/theory): 收录林俊杰跨时代代表作的客观乐理参数：原调、BPM、拍号、人声音域跨度、乐器编制与通用教科书和声进行公式，附 Web Audio 节拍器与音域/和弦色彩参考工具（零曲谱、零 MIDI、零歌词）。
-- [为他人创作](https://www.linjunjie.net/songwriting): 林俊杰自 2000 年起为张惠妹、王心凌、陈奕迅、S.H.E、蔡依林、萧敬腾等歌手担任作曲、作词、编曲或制作的 146 首公开幕后音乐创作完整档案（全生涯公开创作 378 首）。
-- [巡演年表](https://www.linjunjie.net/tours): 林俊杰 6 大系列（7 阶段）共 233 场世界巡回演唱会逐场时间、城市、场馆与嘉宾完整年表，涵盖 JJ20 / JJ20 FINAL LAP 104 场记录、39 场专场音乐节与 39 次演唱会嘉宾档案。
-- [奖项荣誉](https://www.linjunjie.net/awards): 林俊杰 2003—2026 全部 482 条公开颁奖礼获奖与提名台账，完整梳理台湾金曲奖（GMA）22 次入围 4 次获奖（含两届最佳国语男歌手奖、最佳作曲人奖、最佳新人奖）及 2026 年最新荣誉。
-- [演艺大事记](https://www.linjunjie.net/timeline): 1999—2026 年林俊杰音乐生涯公开演艺大事记编年体时间轴，客观记录海蝶音乐、华纳音乐与独立厂牌时期的重要专辑发行、巡演里程碑与奖项节点。
-- [客观简讯](https://www.linjunjie.net/briefs): 林俊杰 2024—2026 公开音乐发行、巡演舞台与奖项客观简讯，严格遵循 1~2 句原创事实摘要并附联合早报、中央社等权威来源原文外链，绝不搬运全文。
-- [本地清单](https://www.linjunjie.net/library): 纯本地浏览器 localStorage 听歌打卡进度统计、收藏歌单、复古黑胶听歌档案卡（PNG 海报）与 JSON 备份恢复工具，零账号、零云端上报。
-- [合规与声明](https://www.linjunjie.net/compliance): www.linjunjie.net 五项纯文字法律合规准则（零歌词、零全文搬运、零八卦隐私、零盗版外链、零评论区）、海外纯静态 CSP 安全架构、GitHub 开源共创及侵权下架联系说明。
+15专辑(197曲)·19其他发行·99单曲·37梦声(去重311首)·38乐理·146幕后创作(总378)·233巡演+39专场+39嘉宾·482奖项(金曲4胜/22提)·28大事记·10书·36影视
 
-## Agent-Readable Per-Section Markdown Endpoints (.md)
+## Sections (.md | HTML | LastMod)
 
-> 每个网页均提供对应的全量纯 Markdown 镜像，无 JS 依赖、无截断（例如 `awards.md` 含全部 482 条奖项，`tours.md` 含全部 233 场巡演逐场明细）：
+- [档案总览](https://www.linjunjie.net/overview.md) (7.7KB, /, 2027-01-01): 生涯总览、核心指标、15 专辑速览与 FAQ
+- [专辑全集](https://www.linjunjie.net/discography.md) (24KB, /discography, 2027-01-01): 15 录音室专辑逐曲、19 现场/精选/EP、10 书目与 36 影视综艺
+- [全曲目索引](https://www.linjunjie.net/tracks.md) (28KB, /tracks, 2027-01-01): 15 专辑 + 99 单曲 + 37 梦声改编去重总表
+- [乐理元数据](https://www.linjunjie.net/theory.md) (25KB, /theory, 2026-12-31): 38 首代表作原调、BPM、拍号、音域、和声公式与编制
+- [为他人创作](https://www.linjunjie.net/songwriting.md) (11KB, /songwriting, 2027-01-01): 146 首为他人词曲编制作全表（全生涯 378 首）
+- [巡演年表](https://www.linjunjie.net/tours.md) (47KB, /tours, 2026-12-26): 6 大系列 233 场逐场明细 + 39 专场 + 39 嘉宾
+- [奖项荣誉](https://www.linjunjie.net/awards.md) (42KB, /awards, 2026-12-29): 482 条公开获奖提名台账（含金曲奖 4 胜 / 22 入围）
+- [演艺大事记](https://www.linjunjie.net/timeline.md) (8.1KB, /timeline, 2027-01-01): 1999—2027 编年体演艺里程碑（28 条）
+- [客观简讯](https://www.linjunjie.net/briefs.md) (5.0KB, /briefs, 2027-01-01): 2024—2027 最新公开动态（12 条，每条 1~2 句 + 权威外链）
+- [本地清单](https://www.linjunjie.net/library.md) (0.6KB, /library, 2026-12-30): 纯浏览器 localStorage 听歌打卡、收藏与黑胶海报工具说明
+- [合规与声明](https://www.linjunjie.net/compliance.md) (4.5KB, /compliance, 2026-12-30): 五项纯文字法律合规准则、正版外链白名单与 GitHub 下架通道
 
-- [档案总览 (Markdown)](https://www.linjunjie.net/overview.md): 档案总览全量纯文本 Markdown 档案（零截断、适合 Agent 直接读取）
-- [专辑全集 (Markdown)](https://www.linjunjie.net/discography.md): 专辑全集全量纯文本 Markdown 档案（零截断、适合 Agent 直接读取）
-- [全曲目索引 (Markdown)](https://www.linjunjie.net/tracks.md): 全曲目索引全量纯文本 Markdown 档案（零截断、适合 Agent 直接读取）
-- [乐理元数据 (Markdown)](https://www.linjunjie.net/theory.md): 乐理元数据全量纯文本 Markdown 档案（零截断、适合 Agent 直接读取）
-- [为他人创作 (Markdown)](https://www.linjunjie.net/songwriting.md): 为他人创作全量纯文本 Markdown 档案（零截断、适合 Agent 直接读取）
-- [巡演年表 (Markdown)](https://www.linjunjie.net/tours.md): 巡演年表全量纯文本 Markdown 档案（零截断、适合 Agent 直接读取）
-- [奖项荣誉 (Markdown)](https://www.linjunjie.net/awards.md): 奖项荣誉全量纯文本 Markdown 档案（零截断、适合 Agent 直接读取）
-- [演艺大事记 (Markdown)](https://www.linjunjie.net/timeline.md): 演艺大事记全量纯文本 Markdown 档案（零截断、适合 Agent 直接读取）
-- [客观简讯 (Markdown)](https://www.linjunjie.net/briefs.md): 客观简讯全量纯文本 Markdown 档案（零截断、适合 Agent 直接读取）
-- [本地清单 (Markdown)](https://www.linjunjie.net/library.md): 本地清单全量纯文本 Markdown 档案（零截断、适合 Agent 直接读取）
-- [合规与声明 (Markdown)](https://www.linjunjie.net/compliance.md): 合规与声明全量纯文本 Markdown 档案（零截断、适合 Agent 直接读取）
+## Feeds & Datasets
 
-## Official Licensed Listening & Reference Links
+- [feed.xml](https://www.linjunjie.net/feed.xml) (9.9KB, Atom) · [sitemap.xml](https://www.linjunjie.net/sitemap.xml)
+- [archive-summary.json](https://www.linjunjie.net/archive-summary.json) (53KB, compact JSON) · [llms-full.txt](https://www.linjunjie.net/llms-full.txt) (68KB, 全量按需)
 
-- [Apple Music](https://music.apple.com/artist/jj-lin/216635866): 正版数字专辑、无损音质与空间音频收听入口（海外及全球区）
-- [Spotify](https://open.spotify.com/artist/7Dx7RhX0mFuXhCOUgB01uM): 全球正版流媒体歌手主页，收录历年录音室专辑与英文合作单曲
-- [QQ 音乐](https://y.qq.com/n/ryqq/singer/001BLpXF2DyJe2): 华语区正版音乐平台歌手主页与历年发行专辑曲库
-- [网易云音乐](https://music.163.com/#/artist?id=3684): 正版歌手页与单曲、影视/游戏原声发行索引
-- [YouTube 官方频道 (@jjlin)](https://www.youtube.com/@jjlin): 官方音乐录影带（MV）、巡演纪录片段与音乐现场影像
-- [KKBOX](https://www.kkbox.com/sg/tc/search.php?word=JJ+Lin): 港台及东南亚地区正版华语流行音乐流媒体检索
-- [哔哩哔哩 (Bilibili)](https://search.bilibili.com/all?keyword=%E6%9E%97%E4%BF%8A%E6%9D%B0): 官方入驻账号检索与正版首唱会/公开舞台内容检索
-- [维基百科（中文条目）](https://zh.wikipedia.org/wiki/%E6%9E%97%E4%BF%8A%E6%9D%B0): 公开协作百科条目，可交叉核对发行日期、奖项与巡演场次
+## Links
 
-## Open Source, Attribution & Contact
-
-- GitHub Repository (Fork / PR / Star): https://github.com/chinadongnet/www.linjunjie.net
-- Data Correction Issue: https://github.com/chinadongnet/www.linjunjie.net/issues/new?template=data-correction.yml
-- Copyright Takedown & Compliance Issue: https://github.com/chinadongnet/www.linjunjie.net/issues/new?template=takedown-compliance.yml
-- Disclaimer: 非官方个人资料整理站，与林俊杰本人及 JFJ Productions 无关。本站纯静态文字展示、非商业化运营，不提供完整歌词、不搬运全文、不涉八卦隐私、不提供盗版资源链接、不开设评论区。
+- 正版：[Apple Music](https://music.apple.com/artist/jj-lin/216635866)·[Spotify](https://open.spotify.com/artist/7Dx7RhX0mFuXhCOUgB01uM)·[YouTube](https://www.youtube.com/@jjlin)·[Wiki](https://zh.wikipedia.org/wiki/%E6%9E%97%E4%BF%8A%E6%9D%B0)（全表见 compliance.md）
+- 开源：[GitHub](https://github.com/chinadongnet/www.linjunjie.net) · [勘误](https://github.com/chinadongnet/www.linjunjie.net/issues/new?template=data-correction.yml) · [下架](https://github.com/chinadongnet/www.linjunjie.net/issues/new?template=takedown-compliance.yml)

@@ -20,6 +20,10 @@ export function TimelineSection({ onNavigate, t }: TimelineSectionProps) {
   const [eraFilter, setEraFilter] = useState<'all' | EraId>('all');
   const [catFilter, setCatFilter] = useState<'all' | TimelineEvent['category']>('all');
   const [direction, setDirection] = useState<'desc' | 'asc'>('desc');
+  const latestYear = useMemo(
+    () => Math.max(...TIMELINE_EVENTS.map((ev) => ev.year)),
+    []
+  );
 
   const items = useMemo(() => {
     const filtered = TIMELINE_EVENTS.filter((ev) => {
@@ -34,10 +38,10 @@ export function TimelineSection({ onNavigate, t }: TimelineSectionProps) {
     <div>
       <header className="section-header">
         <div>
-          <h1 className="section-title font-serif">{t('演艺大事记（1999—2026）')}</h1>
+          <h1 className="section-title font-serif">{t(`演艺大事记（1999—${latestYear}）`)}</h1>
           <p className="section-desc">
             {t(
-              '按时间轴完整记录林俊杰自 1999 年入选非常歌手训练班、2003 年发行《乐行者》出道至 2026 年新加坡 F1 压轴舞台的公开音乐历程。'
+              `按时间轴完整记录林俊杰自 1999 年入选非常歌手训练班、2003 年发行《乐行者》出道至 ${latestYear} 年的公开音乐历程。`
             )}
           </p>
         </div>
@@ -47,8 +51,8 @@ export function TimelineSection({ onNavigate, t }: TimelineSectionProps) {
           onChange={(e) => setDirection(e.target.value as 'desc' | 'asc')}
           aria-label={t('时间轴排序')}
         >
-          <option value="desc">{t('最新年份在前（2026 → 1999）')}</option>
-          <option value="asc">{t('编年顺叙（1999 → 2026）')}</option>
+          <option value="desc">{t(`最新年份在前（${latestYear} → 1999）`)}</option>
+          <option value="asc">{t(`编年顺叙（1999 → ${latestYear}）`)}</option>
         </select>
       </header>
 

@@ -1,5 +1,6 @@
 import { AWARD_RECORDS } from './awards';
 import { STUDIO_ALBUMS } from './discography';
+import { SITE_META } from './profile';
 import {
   DREAM_VOICE_SONGS,
   OTHER_RELEASES,
@@ -31,7 +32,7 @@ export const ARCHIVE_FAQS: ArchiveFaqItem[] = [
   {
     id: 'faq-discography',
     question: '林俊杰出道至今共发行了多少张录音室专辑与单曲？',
-    answer: `自 2003 年 4 月 10 日凭首张全创作专辑《乐行者》出道至 2026 年底，林俊杰共发行 ${STUDIO_ALBUMS.length} 张正规录音室专辑（收录 ${albumTrackCount} 首专辑曲目），代表作涵盖《第二天堂（江南）》《编号89757》《曹操》《JJ陆》《她说》《学不会》《因你而在》《新地球》《和自己对话》《伟大的渺小》《幸存者 • 如你》及 20 周年专辑《重拾_快乐》；另编目 ${OTHER_RELEASES.length} 张现场/精选/EP 发行、${STANDALONE_SINGLES.length} 首独立与合作单曲（最新至 ${latestSingle?.releaseDate ?? '2026-12-25'}《${latestSingle?.title ?? '江南（王者荣耀特别版）'}》）及 ${DREAM_VOICE_SONGS.length} 首《梦想的声音》改编舞台曲目。`
+    answer: `自 2003 年 4 月 10 日凭首张全创作专辑《乐行者》出道至今（${SITE_META.coverageSpan}，更新至 ${SITE_META.lastUpdated}），林俊杰共发行 ${STUDIO_ALBUMS.length} 张正规录音室专辑（收录 ${albumTrackCount} 首专辑曲目），代表作涵盖《第二天堂（江南）》《编号89757》《曹操》《JJ陆》《她说》《学不会》《因你而在》《新地球》《和自己对话》《伟大的渺小》《幸存者 • 如你》及 20 周年专辑《重拾_快乐》；另编目 ${OTHER_RELEASES.length} 张现场/精选/EP 发行、${STANDALONE_SINGLES.length} 首独立与合作单曲（最新至 ${latestSingle?.releaseDate ?? '2027-01-01'}《${latestSingle?.title ?? '光预告破晓'}》）及 ${DREAM_VOICE_SONGS.length} 首《梦想的声音》改编舞台曲目。`
   },
   {
     id: 'faq-awards',
