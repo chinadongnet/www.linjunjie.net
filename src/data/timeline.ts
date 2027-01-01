@@ -267,5 +267,14 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     category: 'music',
     title: '推出《我对缘分小心翼翼》、新加坡 F1 首唱《Rise Without A Sound》及特别版《江南》',
     summary: '2 月携手方文山推出剧集《逐玉》主题曲；10 月 9 日担任 2026 新加坡 F1 大奖赛 Padang Stage 压轴嘉宾打造 90 分钟专场，次日正式上线全英文单曲《Rise Without A Sound》；12 月 25 日应《王者荣耀》邀请推出全新编曲《江南（王者荣耀特别版）》并上线官方 MV；12 月 26 日担任刘德华香港红磡体育馆《About Life》巡回演唱会嘉宾，同台合唱《冰雨》并独唱《修炼爱情》。'
+  },
+  {
+    id: 'tl-2027',
+    year: 2027,
+    dateLabel: '2027年1月',
+    era: 'independent',
+    category: 'music',
+    title: '2027 元旦零点推出全新单曲《光预告破晓》开启新篇章',
+    summary: '2027 年 1 月 1 日零点正式上线由姚若龙作词、林俊杰作曲并制作的全新单曲《光预告破晓》（The Promise of Dawn）及官方 MV，同步发行于全球各大正版音乐平台。'
   }
 ];

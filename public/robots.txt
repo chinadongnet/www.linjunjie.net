@@ -1,4 +1,4 @@
-# www.linjunjie.net - Unofficial Pure-Text JJ Lin Music Archive (2003-2026)
+# www.linjunjie.net - Unofficial Pure-Text JJ Lin Music Archive (2003-2027)
 # Non-commercial factual catalog: zero lyrics, zero ads, zero UGC comments.
 
 User-agent: *
@@ -42,7 +42,8 @@ User-agent: Applebot-Extended
 Allow: /
 
 Sitemap: https://www.linjunjie.net/sitemap.xml
-# LLMs.txt: https://www.linjunjie.net/llms.txt
-# Full LLMs Text: https://www.linjunjie.net/llms-full.txt
-# Structured JSON: https://www.linjunjie.net/archive-summary.json
-# Per-section Agent Markdown mirrors: https://www.linjunjie.net/{overview,discography,tracks,theory,songwriting,tours,awards,timeline,briefs,library,compliance}.md
+# Atom Feed (Latest Updates): https://www.linjunjie.net/feed.xml
+# Agent Index (Compact, start here): https://www.linjunjie.net/llms.txt
+# Per-section Slim Markdown (fetch on demand to save bandwidth): https://www.linjunjie.net/{overview,discography,tracks,theory,songwriting,tours,awards,timeline,briefs,library,compliance}.md
+# Compact Structured JSON: https://www.linjunjie.net/archive-summary.json
+# Full Snapshot (heavy, use only when full archive needed): https://www.linjunjie.net/llms-full.txt

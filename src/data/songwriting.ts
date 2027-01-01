@@ -4,6 +4,108 @@ export const TOTAL_CAREER_CREATIONS = 378;
 
 export const SONGWRITING_CREDITS: SongwritingCredit[] = [
   {
+    "id": "sw-137",
+    "year": 2026,
+    "title": "等不及要撒野",
+    "artist": "蔡宥绮",
+    "album": "始终年轻",
+    "roles": [
+      "制作"
+    ]
+  },
+  {
+    "id": "sw-138",
+    "year": 2026,
+    "title": "漫游太空里",
+    "artist": "蔡宥绮",
+    "album": "始终年轻",
+    "roles": [
+      "制作"
+    ]
+  },
+  {
+    "id": "sw-139",
+    "year": 2026,
+    "title": "始终年轻",
+    "artist": "蔡宥绮",
+    "album": "始终年轻",
+    "roles": [
+      "制作"
+    ]
+  },
+  {
+    "id": "sw-140",
+    "year": 2026,
+    "title": "地中海假期",
+    "artist": "蔡宥绮",
+    "album": "始终年轻",
+    "roles": [
+      "制作"
+    ]
+  },
+  {
+    "id": "sw-141",
+    "year": 2026,
+    "title": "四季和你",
+    "artist": "蔡宥绮",
+    "album": "始终年轻",
+    "roles": [
+      "制作"
+    ]
+  },
+  {
+    "id": "sw-142",
+    "year": 2026,
+    "title": "恶梦",
+    "artist": "蔡宥绮",
+    "album": "始终年轻",
+    "roles": [
+      "制作"
+    ]
+  },
+  {
+    "id": "sw-143",
+    "year": 2026,
+    "title": "直线距离",
+    "artist": "蔡宥绮",
+    "album": "始终年轻",
+    "roles": [
+      "制作"
+    ]
+  },
+  {
+    "id": "sw-144",
+    "year": 2026,
+    "title": "两人三脚走",
+    "artist": "蔡宥绮",
+    "album": "始终年轻",
+    "roles": [
+      "制作"
+    ]
+  },
+  {
+    "id": "sw-145",
+    "year": 2026,
+    "title": "黑夜的对面",
+    "artist": "蔡宥绮",
+    "album": "始终年轻",
+    "roles": [
+      "制作"
+    ]
+  },
+  {
+    "id": "sw-146",
+    "year": 2026,
+    "title": "第一封信",
+    "artist": "蔡宥绮",
+    "album": "始终年轻",
+    "roles": [
+      "编曲",
+      "制作"
+    ],
+    "note": "和赖𬀩哲编曲"
+  },
+  {
     "id": "sw-124",
     "year": 2025,
     "title": "Origin",
@@ -146,108 +248,6 @@ export const SONGWRITING_CREDITS: SongwritingCredit[] = [
       "制作"
     ],
     "note": "和Jasmine Sokko、Belle Sisoski制作"
-  },
-  {
-    "id": "sw-137",
-    "year": 2025,
-    "title": "等不及要撒野",
-    "artist": "蔡宥绮",
-    "album": "始终年轻",
-    "roles": [
-      "制作"
-    ]
-  },
-  {
-    "id": "sw-138",
-    "year": 2025,
-    "title": "漫游太空里",
-    "artist": "蔡宥绮",
-    "album": "始终年轻",
-    "roles": [
-      "制作"
-    ]
-  },
-  {
-    "id": "sw-139",
-    "year": 2025,
-    "title": "始终年轻",
-    "artist": "蔡宥绮",
-    "album": "始终年轻",
-    "roles": [
-      "制作"
-    ]
-  },
-  {
-    "id": "sw-140",
-    "year": 2025,
-    "title": "地中海假期",
-    "artist": "蔡宥绮",
-    "album": "始终年轻",
-    "roles": [
-      "制作"
-    ]
-  },
-  {
-    "id": "sw-141",
-    "year": 2025,
-    "title": "四季和你",
-    "artist": "蔡宥绮",
-    "album": "始终年轻",
-    "roles": [
-      "制作"
-    ]
-  },
-  {
-    "id": "sw-142",
-    "year": 2025,
-    "title": "恶梦",
-    "artist": "蔡宥绮",
-    "album": "始终年轻",
-    "roles": [
-      "制作"
-    ]
-  },
-  {
-    "id": "sw-143",
-    "year": 2025,
-    "title": "直线距离",
-    "artist": "蔡宥绮",
-    "album": "始终年轻",
-    "roles": [
-      "制作"
-    ]
-  },
-  {
-    "id": "sw-144",
-    "year": 2025,
-    "title": "两人三脚走",
-    "artist": "蔡宥绮",
-    "album": "始终年轻",
-    "roles": [
-      "制作"
-    ]
-  },
-  {
-    "id": "sw-145",
-    "year": 2025,
-    "title": "黑夜的对面",
-    "artist": "蔡宥绮",
-    "album": "始终年轻",
-    "roles": [
-      "制作"
-    ]
-  },
-  {
-    "id": "sw-146",
-    "year": 2025,
-    "title": "第一封信",
-    "artist": "蔡宥绮",
-    "album": "始终年轻",
-    "roles": [
-      "编曲",
-      "制作"
-    ],
-    "note": "和赖𬀩哲编曲"
   },
   {
     "id": "sw-119",

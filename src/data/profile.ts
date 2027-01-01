@@ -4,8 +4,8 @@ export const SITE_META = {
   domain: 'www.linjunjie.net',
   title: '林俊杰音乐文字档案',
   subtitle: '非官方独立纯文字资料整理站',
-  coverageSpan: '2003 — 2026',
-  lastUpdated: '2026-12-29',
+  coverageSpan: '2003 — 2027',
+  lastUpdated: '2027-01-01',
   githubRepoUrl: 'https://github.com/chinadongnet/www.linjunjie.net',
   githubIssuesUrl: 'https://github.com/chinadongnet/www.linjunjie.net/issues/new/choose',
   githubTakedownUrl:
@@ -35,7 +35,7 @@ export const ERA_LABELS: Record<EraId, { label: string; span: string; desc: stri
   },
   independent: {
     label: '独立厂牌与新篇章',
-    span: '2022—2026',
+    span: '2022—2027',
     desc: '自主统筹全球音乐与巡演版图，推出 20 周年专辑《重拾_快乐》、104 场 JJ20 系列巡演及全新单曲。'
   }
 };

@@ -352,7 +352,7 @@ export function App() {
       {
         id: 'cmd-random-track',
         label: '随机推荐一首未听曲目（听歌盲盒）',
-        subtitle: '从 310 首编目曲目中随机抽取一首你尚未打卡的作品',
+        subtitle: `从 ${buildUnifiedTracks().length} 首编目曲目中随机抽取一首你尚未打卡的作品`,
         keywords: 'suiji random manghe blindbox 随机 盲盒 未听 推荐 抽歌',
         badge: '盲盒',
         action: pickRandomUnlistened

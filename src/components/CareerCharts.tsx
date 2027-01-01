@@ -37,7 +37,7 @@ export function CareerCharts({ t }: CareerChartsProps) {
       tracks: STUDIO_ALBUMS.filter((a) => a.era === 'warner').reduce((sum, a) => sum + a.tracks.length, 0)
     },
     {
-      label: '独立厂牌 (2022–2026)',
+      label: '独立厂牌 (2022–2027)',
       albums: STUDIO_ALBUMS.filter((a) => a.era === 'independent').length,
       tracks: STUDIO_ALBUMS.filter((a) => a.era === 'independent').reduce(
         (sum, a) => sum + a.tracks.length,

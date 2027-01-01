@@ -7,6 +7,16 @@ import type { NewsBrief } from '../types/archive';
  */
 export const NEWS_BRIEFS: NewsBrief[] = [
   {
+    id: 'brief-2027-01-01',
+    date: '2027-01-01',
+    year: 2027,
+    tag: '音乐发行',
+    headline: '2027 元旦零点上线全新单曲《光预告破晓》及官方 MV',
+    summary: '2027年1月1日零点，林俊杰推出全新单曲《光预告破晓》（The Promise of Dawn）及官方 MV，由姚若龙作词、林俊杰作曲并制作，同步上架全球正版流媒体平台。',
+    sourceName: 'YouTube 官方频道 (@jjlin)',
+    sourceUrl: 'https://www.youtube.com/watch?v=SZcACWEpHO8'
+  },
+  {
     id: 'brief-2026-12-26',
     date: '2026-12-26',
     year: 2026,
